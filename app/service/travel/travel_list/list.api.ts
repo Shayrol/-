@@ -23,6 +23,7 @@ export async function getTourismInfo({
     MobileOS: "ETC",
     MobileApp: "MyTravel",
     _type: "json",
+    arrange: "Q",
   });
 
   // 시·도 있음 옵션 추가

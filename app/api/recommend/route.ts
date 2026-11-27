@@ -7,79 +7,18 @@ import {
   TravelItem,
   TravelResponse,
 } from "@/app/service/travel/travel_list/list.types";
-
-// ========================================
-// Types
-// ========================================
-
-interface Interest {
-  name: string;
-  code: string;
-}
-
-interface TravelPreference {
-  travelStyle: string;
-  interests: Interest[];
-  companion: string;
-  atmospheres: string[];
-  preferredRegions: string[];
-  startDate: string;
-  endDate: string;
-  additionalPreference?: string;
-}
-
-interface TourismCandidate {
-  contentId: string;
-  title: string;
-  address: string;
-  contentTypeId: string;
-  category: string;
-  image: string;
-  mapX: number | null;
-  mapY: number | null;
-}
-
-// Groq가 반환하는 장소
-interface LLMRecommendationPlace {
-  contentId: string;
-  reason: string;
-  visitOrder: number;
-}
-
-interface LLMRecommendationDay {
-  day: number;
-  date: string;
-  places: LLMRecommendationPlace[];
-}
-
-interface LLMRecommendationResponse {
-  title: string;
-  description: string;
-  days: LLMRecommendationDay[];
-}
-
-// 최종 API가 반환하는 장소
-interface RecommendationPlace extends TourismCandidate {
-  reason: string;
-  visitOrder: number;
-}
-
-interface RecommendationDay {
-  day: number;
-  date: string;
-  places: RecommendationPlace[];
-}
-
-interface RecommendationResponse {
-  title: string;
-  description: string;
-  days: RecommendationDay[];
-}
-
-interface TravelSchedule {
-  day: number;
-  date: string;
-}
+import {
+  LLMRecommendationDay,
+  LLMRecommendationResponse,
+  RecommendationDay,
+  RecommendationPlace,
+  RecommendationResponse,
+  TourismCandidate,
+  TravelPeriod,
+  TravelSchedule,
+} from "@/public/types/travel/recommendation";
+import { TravelPreference } from "@/public/types/travel/preference";
+import { RecommendationApiResponse } from "@/types/travel/recommendation";
 
 // ========================================
 // Constants
@@ -87,6 +26,11 @@ interface TravelSchedule {
 
 const MAX_TRAVEL_DAYS = 30;
 const MAX_PLACES_PER_DAY = 5;
+const MIN_PREFERRED_REGIONS = 1;
+const MAX_PREFERRED_REGIONS = 16;
+const MAX_CANDIDATES_PER_REGION = 15;
+const MAX_TOTAL_CANDIDATES = 60;
+const MAX_LLM_CANDIDATES = 40;
 
 // 관심사별 추가 검색 키워드
 const INTEREST_KEYWORDS: Record<string, string[]> = {
@@ -102,8 +46,13 @@ const INTEREST_KEYWORDS: Record<string, string[]> = {
   C01: ["추천 여행 코스"],
 };
 
+interface PreferredRegion {
+  code: string;
+  name: string;
+}
+
 // ========================================
-// Date Utility
+// Date & Region Utility
 // ========================================
 
 // YYYY-MM-DD 날짜 유효성 검사
@@ -121,23 +70,30 @@ function isValidDate(date: string): boolean {
 }
 
 // 여행 시작일과 종료일을 기준으로 전체 일정 생성
-function createTravelSchedule(
-  startDate: string,
-  endDate: string,
-): TravelSchedule[] {
-  if (!isValidDate(startDate) || !isValidDate(endDate)) {
-    throw new Error("여행 시작일 또는 종료일이 올바르지 않습니다.");
+function createTravelSchedule(period: TravelPeriod): TravelSchedule[] {
+  let totalDays: number;
+  let start: Date | undefined;
+
+  if (period.type === "date") {
+    if (!isValidDate(period.startDate) || !isValidDate(period.endDate)) {
+      throw new Error("여행 시작일 또는 종료일이 올바르지 않습니다.");
+    }
+
+    start = new Date(`${period.startDate}T00:00:00.000Z`);
+    const end = new Date(`${period.endDate}T00:00:00.000Z`);
+
+    if (start.getTime() > end.getTime()) {
+      throw new Error("여행 종료일은 시작일보다 빠를 수 없습니다.");
+    }
+
+    totalDays = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
+  } else {
+    totalDays = period.days;
+
+    if (!Number.isInteger(totalDays) || totalDays < 1) {
+      throw new Error("여행 기간이 올바르지 않습니다.");
+    }
   }
-
-  const start = new Date(`${startDate}T00:00:00.000Z`);
-  const end = new Date(`${endDate}T00:00:00.000Z`);
-
-  if (start.getTime() > end.getTime()) {
-    throw new Error("여행 종료일은 시작일보다 빠를 수 없습니다.");
-  }
-
-  const totalDays =
-    Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
 
   if (totalDays > MAX_TRAVEL_DAYS) {
     throw new Error(
@@ -146,15 +102,50 @@ function createTravelSchedule(
   }
 
   return Array.from({ length: totalDays }, (_, index) => {
-    const date = new Date(start);
-
-    date.setUTCDate(date.getUTCDate() + index);
-
-    return {
+    const schedule: TravelSchedule = {
       day: index + 1,
-      date: date.toISOString().slice(0, 10),
     };
+
+    if (start) {
+      const date = new Date(start);
+      date.setUTCDate(date.getUTCDate() + index);
+      schedule.date = date.toISOString().slice(0, 10);
+    }
+
+    return schedule;
   });
+}
+
+// 선택 지역 목록 정규화 및 검증 (1~16개)
+function normalizePreferredRegions(rawRegions: unknown): PreferredRegion[] {
+  if (!Array.isArray(rawRegions)) {
+    return [];
+  }
+
+  const uniqueByCode = new Map<string, PreferredRegion>();
+
+  rawRegions.forEach((item) => {
+    if (!item || typeof item !== "object") {
+      return;
+    }
+
+    const record = item as { code?: unknown; name?: unknown };
+    const code = String(record.code ?? "").trim();
+    const name = String(record.name ?? "").trim();
+
+    if (!code) {
+      return;
+    }
+
+    if (!uniqueByCode.has(code)) {
+      uniqueByCode.set(code, {
+        code,
+        name: name || code,
+      });
+    }
+  });
+
+  return Array.from(uniqueByCode.values());
 }
 
 // ========================================
@@ -194,7 +185,7 @@ function normalizeTourism(item: TravelItem): TourismCandidate | null {
 }
 
 // contentId 기준 중복 제거
-function removeDuplicates(items: TourismCandidate[]) {
+function removeDuplicates(items: TourismCandidate[]): TourismCandidate[] {
   const map = new Map<string, TourismCandidate>();
 
   items.forEach((item) => {
@@ -222,75 +213,77 @@ function removeDuplicates(items: TourismCandidate[]) {
   return Array.from(map.values());
 }
 
+// 다중 지역 후보를 균형 있게 병합
+function mergeRegionalCandidates(
+  perRegionLists: TourismCandidate[][],
+  maxTotal: number,
+): TourismCandidate[] {
+  const trimmedLists = perRegionLists.map((list) =>
+    removeDuplicates(list).slice(0, MAX_CANDIDATES_PER_REGION),
+  );
+
+  const interleaved: TourismCandidate[] = [];
+  const maxLen = Math.max(0, ...trimmedLists.map((list) => list.length));
+
+  for (let i = 0; i < maxLen; i++) {
+    for (const list of trimmedLists) {
+      if (i < list.length) {
+        interleaved.push(list[i]);
+      }
+    }
+  }
+
+  return removeDuplicates(interleaved).slice(0, maxTotal);
+}
+
 // ========================================
 // Tourism Retrieval
 // ========================================
 
-async function getTourismCandidates(
+// 단일 지역 관광지 후보 수집
+async function getSingleRegionCandidates(
   preference: TravelPreference,
-  region: string,
+  region: PreferredRegion,
+  keywords: string[],
 ): Promise<TourismCandidate[]> {
   const interests = preference.interests ?? [];
 
   // 1. 관심사별 카테고리 검색
   const categoryTasks = interests.map((interest) => ({
-    name: `카테고리 검색: ${interest.name} (${interest.code})`,
-
+    name: `[${region.name}(${region.code})] 카테고리 검색: ${interest.name} (${interest.code})`,
     request: () =>
       getTourismInfo({
-        lDongRegnCd: region,
-        lclsSystm1: interest.code,
+        lDongRegnCd: region.code,
+        lclsSystm1: interest.parentCode ?? interest.code,
+        lclsSystm2: interest.parentCode ? interest.code : undefined,
         pageNo: 1,
       }),
   }));
 
-  // 2. 관심사별 키워드 생성
-  const keywords = [
-    ...new Set(
-      interests.flatMap((interest) => [
-        interest.name,
-        ...(INTEREST_KEYWORDS[interest.code] ?? []),
-      ]),
-    ),
-  ].slice(0, 8);
-
-  // 3. 키워드 검색
+  // 2. 키워드 검색
   const keywordTasks = keywords.map((keyword) => ({
-    name: `키워드 검색: ${keyword}`,
-
+    name: `[${region.name}(${region.code})] 키워드 검색: ${keyword}`,
     request: () =>
       getKeywordInfo({
         keyword,
-        lDongRegnCd: region,
+        lDongRegnCd: region.code,
         pageNo: 1,
       }),
   }));
 
-  // 4. 검색 요청 통합
   const tasks = [...categoryTasks, ...keywordTasks];
 
-  console.log("[관광지 검색 시작]", {
-    region,
-    interests,
-    keywords,
-    requestCount: tasks.length,
-  });
-
-  // 5. 모든 검색 요청 실행
   const results = await Promise.allSettled(tasks.map((task) => task.request()));
 
   const items: TravelItem[] = [];
-
   let successCount = 0;
   let failureCount = 0;
 
-  // 6. 검색 성공 및 실패 확인
   results.forEach((result, index) => {
     const task = tasks[index];
 
     if (result.status === "fulfilled") {
       successCount++;
-
       const data = getItems(result.value);
 
       console.log(`[검색 성공] ${task.name}`, {
@@ -308,32 +301,83 @@ async function getTourismCandidates(
     }
   });
 
-  console.log("[관광지 검색 결과]", {
-    totalRequests: tasks.length,
-    successCount,
-    failureCount,
-    totalItems: items.length,
-  });
-
-  // 모든 API 요청이 실패한 경우
   if (successCount === 0 && failureCount > 0) {
-    throw new Error("모든 KTO 관광지 검색 요청이 실패했습니다.");
+    throw new Error(
+      `[${region.name}] KTO 관광지 검색 요청이 모두 실패했습니다.`,
+    );
   }
 
-  // 7. 데이터 정리
   const normalizedItems = items
     .map(normalizeTourism)
     .filter((item): item is TourismCandidate => item !== null);
 
-  // 8. 중복 제거
-  const candidates = removeDuplicates(normalizedItems);
+  return removeDuplicates(normalizedItems);
+}
 
-  console.log("[최종 관광지 후보]", {
-    beforeDeduplication: normalizedItems.length,
-    afterDeduplication: candidates.length,
+// 다중 지역 관광지 후보 수집
+async function getTourismCandidates(
+  preference: TravelPreference,
+  regions: PreferredRegion[],
+): Promise<TourismCandidate[]> {
+  const interests = preference.interests ?? [];
+
+  const keywords = [
+    ...new Set(
+      interests.flatMap((interest) => [
+        interest.name,
+        ...(INTEREST_KEYWORDS[interest.code] ??
+          INTEREST_KEYWORDS[interest.code.slice(0, 2)] ??
+          []),
+      ]),
+    ),
+  ].slice(0, 8);
+
+  console.log("[다중 지역 관광지 검색 시작]", {
+    regions,
+    regionCount: regions.length,
+    interests,
+    keywords,
   });
 
-  return candidates.slice(0, 40);
+  const regionResults = await Promise.allSettled(
+    regions.map((region) =>
+      getSingleRegionCandidates(preference, region, keywords),
+    ),
+  );
+
+  const perRegionCandidates: TourismCandidate[][] = [];
+  let fulfilledRegionCount = 0;
+
+  regionResults.forEach((result, index) => {
+    const region = regions[index];
+
+    if (result.status === "fulfilled") {
+      fulfilledRegionCount++;
+      perRegionCandidates.push(result.value);
+    } else {
+      console.error(`[지역 검색 실패] ${region.name}(${region.code})`, {
+        error: result.reason,
+      });
+    }
+  });
+
+  // 선택한 모든 지역 검색이 실패한 경우에만 에러 반환
+  if (fulfilledRegionCount === 0) {
+    throw new Error("선택한 지역의 KTO 관광지 검색 요청이 모두 실패했습니다.");
+  }
+
+  const mergedCandidates = mergeRegionalCandidates(
+    perRegionCandidates,
+    MAX_TOTAL_CANDIDATES,
+  );
+
+  console.log("[다중 지역 관광지 후보 집계 완료]", {
+    requestedRegions: regions.length,
+    fulfilledRegions: fulfilledRegionCount,
+    mergedCount: mergedCandidates.length,
+  });
+
+  return mergedCandidates;
 }
 
 // ========================================
@@ -342,6 +386,7 @@ async function getTourismCandidates(
 
 async function createRecommendation(
   preference: TravelPreference,
+  regions: PreferredRegion[],
   candidates: TourismCandidate[],
   schedule: TravelSchedule[],
 ): Promise<LLMRecommendationResponse> {
@@ -355,15 +400,17 @@ async function createRecommendation(
     apiKey,
   });
 
-  // LLM에 전달할 데이터 최소화
-  const simplifiedCandidates = candidates.slice(0, 15).map((item) => ({
-    contentId: item.contentId,
-    title: item.title,
-    address: item.address,
-    category: item.category,
-    mapX: item.mapX,
-    mapY: item.mapY,
-  }));
+  // 다중 지역 선택 시에도 각 지역 후보가 포함되도록 넉넉히 전달
+  const simplifiedCandidates = candidates
+    .slice(0, MAX_LLM_CANDIDATES)
+    .map((item) => ({
+      contentId: item.contentId,
+      title: item.title,
+      address: item.address,
+      category: item.category,
+      mapX: item.mapX,
+      mapY: item.mapY,
+    }));
 
   const totalDays = schedule.length;
 
@@ -388,47 +435,66 @@ async function createRecommendation(
 
           [가장 중요한 여행 일정 규칙]
 
-          1. 서버에서 전달한 schedule이 실제 여행 일정이야.
-          2. schedule에 포함된 날짜와 day 번호를 절대 변경하지 마.
-          3. schedule의 날짜 수와 반환하는 days 배열의 길이는 반드시 같아야 해.
-          4. 모든 날짜를 빠짐없이 반환해야 해.
-          5. 첫 번째 일정은 반드시 schedule의 첫 번째 날짜여야 해.
-          6. 마지막 일정은 반드시 schedule의 마지막 날짜여야 해.
-          7. 여행 날짜를 임의로 추가하거나 삭제하지 마.
-          8. 날짜를 추측하거나 새로 계산하지 마.
-          9. 당일치기 여행이라면 반드시 1개의 일정만 반환해.
-          10. 1박 2일 여행이라면 반드시 2개의 일정을 반환해.
-          11. 2박 3일 여행이라면 반드시 3개의 일정을 반환해.
-          12. 각 일정의 date는 schedule에 전달된 날짜 문자열과 정확히 일치해야 해.
-          13. 날짜가 없는 일정이나 중복 날짜를 반환하지 마.
+1. 서버에서 전달한 schedule이 실제 여행 일정이야.
+2. schedule에 포함된 날짜와 day 번호를 절대 변경하지 마.
+3. schedule의 날짜 수와 반환하는 days 배열의 길이는 반드시 같아야 해.
+4. 모든 날짜를 빠짐없이 반환해야 해.
+5. 첫 번째 일정은 반드시 schedule의 첫 번째 day여야 해.
+6. 마지막 일정은 반드시 schedule의 마지막 day여야 해.
+7. 여행 일정을 임의로 추가하거나 삭제하지 마.
+8. schedule에 없는 날짜를 추측하거나 새로 계산하지 마.
+9. schedule의 각 항목에 date가 존재하는지 여부에 따라 응답 형식을 구분해.
+
+          [날짜 지정 여부에 따른 규칙]
+
+1. schedule의 모든 항목에 date가 존재하는 경우:
+  - 각 일정의 date는 schedule에 전달된 날짜 문자열과 정확히 일치해야 해.
+  - 날짜를 변경하거나 임의로 계산하지 마.
+  - 날짜가 누락되거나 중복되지 않도록 해.
+
+2. schedule의 항목에 date가 없는 경우:
+- 해당 일정은 여행 기간만 지정된 여행이야.
+  - 응답 JSON에서 date 필드를 생략해야 해.
+  - 날짜를 추측하거나 임의로 생성하지 마.
+  - day 번호를 기준으로 일정을 구성해.
+
+3. 여행 기간에 따른 일정 수를 반드시 준수해.
+- 당일치기 여행은 1개의 일정만 반환해.
+  - 1박 2일 여행은 2개의 일정을 반환해.
+  - 2박 3일 여행은 3개의 일정을 반환해.
+
+          그 외에도 schedule에 전달된 day 개수와 동일한 일정을 반환해.
 
           [여행 장소 추천 규칙]
 
-          1. 제공된 관광지 후보 안에서만 장소를 선택해.
-          2. 존재하지 않는 관광지나 contentId를 만들지 마.
-          3. 추천 장소는 전체 여행 일정에서 중복되지 않아야 해.
-          4. 사용자의 여행 스타일과 관심사를 고려해.
-          5. 동행 유형과 선호 분위기를 고려해.
-          6. 추가 요청이 있다면 반영해.
-          7. 장소의 주소와 좌표를 고려하여 이동하기 좋은 순서로 구성해.
-          8. 각 날짜에는 최대 ${MAX_PLACES_PER_DAY}개 장소를 추천해.
-          9. 후보가 부족하다면 실제 제공된 후보만 사용해.
-          10. 모든 날짜에 억지로 장소를 채우지 않아도 돼. 적합한 후보가 부족하면 빈 places 배열을 반환해.
-          11. 각 날짜의 방문 장소는 해당 날짜에 효율적으로 이동할 수 있도록 구성해.
-          12. 여행 기간이 길다면 날짜별로 관광지 유형과 여행 경험이 적절히 분산되도록 해.
+1. 제공된 관광지 후보 안에서만 장소를 선택해.
+2. 존재하지 않는 관광지나 contentId를 만들지 마.
+3. 추천 장소는 전체 여행 일정에서 중복되지 않아야 해.
+4. 사용자의 여행 스타일과 관심사를 고려해.
+5. 동행 유형에 적합한 장소를 우선적으로 선택해.
+6. 사용자가 선택한 지역(selectedRegions)을 고려해 코스를 구성해. 여러 지역이 선택된 경우 일정과 이동 동선에 맞춰 지역 간 연결이 자연스럽도록 배치해.
+
+7. 사용자가 선택한 atmospheres를 반드시 고려해.
+- 여러 분위기가 선택되었다면 모든 분위기를 종합적으로 반영해.
+  - 각 장소의 특징과 분위기가 사용자의 선호에 부합하는지 판단해.
+  - 선호 분위기에 적합한 장소를 우선적으로 추천해.
+  - 특정 분위기에 맞는 장소가 부족하다면 억지로 추천하지 마.
+
+8. 추가 요청이 있다면 반영해.
+9. 장소의 주소와 좌표를 고려하여 이동하기 좋은 순서로 구성해.
 
           [여행 일정 구성 규칙]
 
-          1. 1일차부터 마지막 날까지 순서대로 구성해.
-          2. 각 날짜의 관광지는 이동 동선을 고려해.
-          3. 여행 스타일에 맞게 일정을 구성해.
-          4. 첫날과 마지막 날도 반드시 포함해.
-          5. 숙박 여부를 임의로 만들어내지 마.
-          6. 실제 제공된 관광지 후보에 없는 숙박 시설이나 장소를 추가하지 마.
+1. 1일차부터 마지막 날까지 순서대로 구성해.
+2. 각 날짜의 관광지는 이동 동선을 고려해.
+3. 여행 스타일에 맞게 일정을 구성해.
+4. 첫날과 마지막 날도 반드시 포함해.
+5. 숙박 여부를 임의로 만들어내지 마.
+6. 실제 제공된 관광지 후보에 없는 숙박 시설이나 장소를 추가하지 마.
 
           [응답 형식]
 
-          반드시 아래 JSON 구조를 따라야 해.
+          날짜가 지정된 여행의 응답 예시:
 
           {
             "title": "추천 여행 제목",
@@ -448,17 +514,46 @@ async function createRecommendation(
             ]
           }
 
+          날짜가 지정되지 않은 여행의 응답 예시:
+
+          {
+            "title": "추천 여행 제목",
+            "description": "전체 여행 코스 설명",
+            "days": [
+              {
+                "day": 1,
+                "places": [
+                  {
+                  "contentId": "후보 장소 ID",
+                  "reason": "해당 날짜에 이 장소를 추천하는 이유",
+                  "visitOrder": 1
+                  }
+                ]
+              },
+              {
+                "day": 2,
+                "places": [
+                  {
+                    "contentId": "후보 장소 ID",
+                    "reason": "해당 날짜에 이 장소를 추천하는 이유",
+                    "visitOrder": 1
+                  }
+                ]
+              }
+            ]
+          }
+
           [최종 검증]
 
           JSON을 반환하기 전에 반드시 확인해.
-
-          - days 배열의 길이가 ${totalDays}개인가?
-          - schedule의 모든 날짜가 순서대로 포함되어 있는가?
-          - 각 day 번호가 1부터 ${totalDays}까지 순서대로 되어 있는가?
-          - 각 date가 schedule의 날짜와 정확히 일치하는가?
-          - 후보에 존재하는 contentId만 사용했는가?
-          - 각 날짜의 places가 최대 ${MAX_PLACES_PER_DAY}개인가?
-          - 전체 일정에서 중복 장소가 없는가?
+- days 배열의 길이가 schedule 항목 수와 동일한가?
+- schedule의 모든 day 번호가 순서대로 포함되어 있는가?
+- 각 day 번호가 schedule과 정확히 일치하는가?
+- schedule에 date가 존재하는 경우 응답의 date와 정확히 일치하는가?
+- schedule에 date가 없는 경우 응답에서도 date 필드를 생략했는가?
+- 후보에 존재하는 contentId만 사용했는가?
+- 각 날짜의 places가 최대 ${MAX_PLACES_PER_DAY}개인가?
+- 전체 일정에서 중복 장소가 없는가?
 
           하나라도 어긋나면 수정한 뒤 반환해.
 
@@ -469,6 +564,7 @@ async function createRecommendation(
         role: "user",
         content: JSON.stringify({
           preference,
+          selectedRegions: regions,
           travelSchedule: {
             totalDays,
             startDate: schedule[0].date,
@@ -572,7 +668,7 @@ function validateRecommendation(
 
     return {
       day: scheduledDay.day,
-      date: scheduledDay.date,
+      date: scheduledDay.date ?? "",
       places,
     };
   });
@@ -601,7 +697,7 @@ export async function POST(req: Request) {
       !Array.isArray(preference.interests) ||
       preference.interests.length === 0 ||
       !Array.isArray(preference.preferredRegions) ||
-      preference.preferredRegions.length === 0
+      preference.preferredRegions.length < MIN_PREFERRED_REGIONS
     ) {
       return NextResponse.json(
         {
@@ -613,11 +709,27 @@ export async function POST(req: Request) {
       );
     }
 
+    const regions = normalizePreferredRegions(preference.preferredRegions);
+
+    if (
+      regions.length < MIN_PREFERRED_REGIONS ||
+      regions.length > MAX_PREFERRED_REGIONS
+    ) {
+      return NextResponse.json(
+        {
+          message: `선호 지역은 ${MIN_PREFERRED_REGIONS}개 이상 ${MAX_PREFERRED_REGIONS}개 이하로 선택해야 합니다.`,
+        },
+        {
+          status: 400,
+        },
+      );
+    }
+
     // 3. 날짜 검증 및 여행 일정 생성
     let schedule: TravelSchedule[];
 
     try {
-      schedule = createTravelSchedule(preference.startDate, preference.endDate);
+      schedule = createTravelSchedule(preference.travelPeriod);
     } catch (error) {
       return NextResponse.json(
         {
@@ -632,18 +744,16 @@ export async function POST(req: Request) {
       );
     }
 
-    // 현재는 선호 지역 중 첫 번째 지역 사용
-    const region = preference.preferredRegions[0];
-
     console.log("[여행 추천 요청]", {
-      region,
+      regions,
+      regionCount: regions.length,
       preference,
       schedule,
       totalDays: schedule.length,
     });
 
-    // 4. 관광지 후보 수집
-    const candidates = await getTourismCandidates(preference, region);
+    // 4. 다중 지역 관광지 후보 수집
+    const candidates = await getTourismCandidates(preference, regions);
 
     if (candidates.length === 0) {
       return NextResponse.json(
@@ -660,11 +770,13 @@ export async function POST(req: Request) {
     console.log("[Groq 추천 요청]", {
       candidateCount: candidates.length,
       totalDays: schedule.length,
+      regionCount: regions.length,
     });
 
     // 5. Groq 여행 추천
     const recommendation = await createRecommendation(
       preference,
+      regions,
       candidates,
       schedule,
     );
@@ -686,20 +798,21 @@ export async function POST(req: Request) {
     }
 
     // 8. 최종 응답
-    return NextResponse.json({
+    const response: RecommendationApiResponse = {
       success: true,
-
       data: {
         title: validatedRecommendation.title,
         description: validatedRecommendation.description,
 
-        startDate: schedule[0].date,
-        endDate: schedule[schedule.length - 1].date,
+        startDate: schedule[0].date ?? "",
+        endDate: schedule[schedule.length - 1].date ?? "",
         totalDays: schedule.length,
 
         days: validatedRecommendation.days,
       },
-    });
+    };
+
+    return NextResponse.json(response);
   } catch (error) {
     console.error("[RECOMMEND ERROR]", error);
 

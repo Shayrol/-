@@ -2,7 +2,7 @@
 export const TRAVEL_REGION_CODES = [
   { code: "00", name: "전체" },
   { code: "11", name: "서울" },
-  { code: "12", name: "전남-광주 특별광역시" },
+  { code: "12", name: "전남-광주" },
   { code: "26", name: "부산" },
   { code: "27", name: "대구" },
   { code: "28", name: "인천" },
@@ -15,7 +15,7 @@ export const TRAVEL_REGION_CODES = [
   { code: "48", name: "경상남도" },
   { code: "50", name: "제주도" },
   { code: "51", name: "강원도" },
-  { code: "52", name: "전북특별자치도" },
+  { code: "52", name: "전북" },
   { code: "36110", name: "세종시" },
 ] as const;
 
