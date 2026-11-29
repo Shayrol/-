@@ -118,12 +118,12 @@ export default function AiPage() {
     companion: "",
     atmospheres: [],
     preferredRegions: [],
-    startDate: "",
-    endDate: "",
-    travelPeriod: {
-      type: "duration",
-      days: 1,
-    },
+    // startDate: "",
+    // endDate: "",
+    // travelPeriod: {
+    //   type: "duration",
+    //   days: 1,
+    // },
     additionalPreference: "",
   });
   const [loading, setLoading] = useState(false);
@@ -176,7 +176,7 @@ export default function AiPage() {
   };
 
   const handleNext = () => {
-    if (currentStep < 7) {
+    if (currentStep < 6) {
       setCurrentStep((prev) => prev + 1);
     }
   };
@@ -228,13 +228,6 @@ export default function AiPage() {
       )}
 
       {currentStep === 6 && (
-        <TravelScheduleStep
-          value={preference.travelPeriod}
-          onChange={(value) => handlePreferenceChange("travelPeriod", value)}
-        />
-      )}
-
-      {currentStep === 7 && (
         <TravelAdditionalStep
           value={preference.additionalPreference}
           onChange={(value) =>

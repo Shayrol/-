@@ -11,64 +11,64 @@ export interface TourismCandidate {
   mapY: number | null;
 }
 
-export interface LLMRecommendationPlace {
-  contentId: string;
-  reason: string;
-  visitOrder: number;
-}
+// export interface LLMRecommendationPlace {
+//   contentId: string;
+//   reason: string;
+//   visitOrder: number;
+// }
 
-export interface LLMRecommendationDay {
-  day: number;
-  date: string;
-  places: LLMRecommendationPlace[];
-}
+// export interface LLMRecommendationDay {
+//   day: number;
+//   date: string;
+//   places: LLMRecommendationPlace[];
+// }
 
-export interface LLMRecommendationResponse {
-  title: string;
-  description: string;
-  days: LLMRecommendationDay[];
-}
+// export interface LLMRecommendationResponse {
+//   title: string;
+//   description: string;
+//   days: LLMRecommendationDay[];
+// }
 
-export interface RecommendationPlace extends TourismCandidate {
-  reason: string;
-  visitOrder: number;
-}
+// export interface RecommendationPlace extends TourismCandidate {
+//   reason: string;
+//   visitOrder: number;
+// }
 
-export interface RecommendationDay {
-  day: number;
-  date: string;
-  places: RecommendationPlace[];
-}
+// export interface RecommendationDay {
+//   day: number;
+//   date: string;
+//   places: RecommendationPlace[];
+// }
 
-export interface RecommendationResponse {
-  title: string;
-  description: string;
-  days: RecommendationDay[];
-}
+// export interface RecommendationResponse {
+//   title: string;
+//   description: string;
+//   days: RecommendationDay[];
+// }
 
-export type TravelPeriod =
-  | {
-      type: "date";
-      startDate: string;
-      endDate: string;
-    }
-  | {
-      type: "duration";
-      days: number;
-    };
+// export type TravelPeriod =
+//   | {
+//       type: "date";
+//       startDate: string;
+//       endDate: string;
+//     }
+//   | {
+//       type: "duration";
+//       days: number;
+//     };
 
-export interface TravelSchedule {
-  day: number;
-  date?: string;
-}
+// export interface TravelSchedule {
+//   day: number;
+//   date?: string;
+// }
 
-export interface ResultLLM {
-  data: {
-    title: string;
-    description: string;
-    startDate: string;
-    endDate: string;
-    totalDays: number;
-    days: RecommendationDay[];
-  };
-}
+// export interface ResultLLM {
+//   data: {
+//     title: string;
+//     description: string;
+//     startDate: string;
+//     endDate: string;
+//     totalDays: number;
+//     days: RecommendationDay[];
+//   };
+// }

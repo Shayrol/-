@@ -31,7 +31,7 @@ export default function PreferenceNavigation({
       </button>
 
       <button
-        onClick={currentStep === 7 ? handleRecommend : onNext}
+        onClick={currentStep === 6 ? handleRecommend : onNext}
         className="
           flex justify-center items-center gap-3 py-3 px-6 rounded-xl cursor-pointer
           text-sm font-semibold text-white bg-[#EC5B3F] border border-[#EC5B3F]

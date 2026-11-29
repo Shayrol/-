@@ -47,6 +47,7 @@ export async function getKeywordInfo({
   // 대분류 있음 옵션 추가
   if (lclsSystm1) {
     params.set("lclsSystm1", lclsSystm1);
+    console.log("지역 상관없음 선택 시:", lclsSystm1);
   }
 
   // 중분류 있음 옵션 추가
