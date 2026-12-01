@@ -57,6 +57,7 @@ interface LLMRecommendedRegion {
 interface LLMRecommendationResponse {
   title: string;
   description: string;
+  tag: string[];
   regions: LLMRecommendedRegion[];
 }
 
@@ -75,6 +76,7 @@ export interface RecommendationApiResponse {
   success: boolean;
   data: {
     title: string;
+    tag: string[];
     description: string;
     regions: RecommendedRegionGroup[];
   };
@@ -362,8 +364,11 @@ async function createRecommendation(
 
   const groq = new Groq({ apiKey });
 
+  const isNationwide = regions.length === 0;
+  const candidateLimit = isNationwide ? 30 : MAX_LLM_CANDIDATES;
+
   const simplifiedCandidates = candidates
-    .slice(0, MAX_LLM_CANDIDATES)
+    .slice(0, candidateLimit)
     .map((item) => ({
       contentId: item.contentId,
       regionName: item.regionName,
@@ -373,7 +378,6 @@ async function createRecommendation(
     }));
 
   const selectedCategories = (preference.interests ?? []).map((i) => i.name);
-  const isNationwide = regions.length === 0;
 
   const completion = await groq.chat.completions.create({
     model: "openai/gpt-oss-20b",
@@ -393,18 +397,31 @@ async function createRecommendation(
           3. 사용자가 선택한 카테고리(selectedCategories) 각각에 대해 지역마다 1~${MAX_PLACES_PER_CATEGORY}곳씩 추천해.
             - 예: 지역이 ["인천", "서울"]이고 카테고리가 ["음식", "캠핑"]이면,
               인천에서 음식 1~2곳 + 캠핑 1~2곳, 서울에서 음식 1~2곳 + 캠핑 1~2곳을 추천해.
-            - 특정 지역에 해당 카테고리 후보가 부족하면 있는 후보 내에서만 추천하고 억지로 다른 장소를 끼워 맞추지 마.
+            - 단, 특정 지역/조건에 맞는 후보가 부족하면 아래 [6. 조건 검증 및 대체 추천 규칙]을 따라 있는 후보 내에서만 대안을 추천해.
           4. [전국 추천 규칙 (isNationwide === true 인 경우)]
             - regionName을 "전국" 하나로 묶지 말고, 후보들의 address(예: 서울, 부산, 강원, 제주 등)를 참고해 여러 시/도에 고르게 분산되도록 추천해.
             - 가능한 한 다양한 지역에서 각 카테고리별로 1~2곳씩 추천해. (단, regions 배열은 "전국" 1개 그룹으로 반환하거나 실제 지역명 단위로 묶어도 됨 — 아래 응답 형식 준수)
-          5. 사용자의 선호 분위기(atmospheres), 동행 유형, 여행 스타일, 추가 요청사항이 있다면 반영해 장소를 선정하고 reason에 자연스럽게 녹여 써.
+          5. 사용자의 선호 분위기(atmospheres), 동행 유형, 여행 스타일을 반영해 장소를 선정하고 reason에 자연스럽게 녹여 써.
+          6. [조건 검증 및 대체 추천 규칙] — ${preference.additionalPreference}가 있는 경우 반드시 아래 순서를 지켜:
+            - [원칙: 근거 기반 판단 및 과장/추측 절대 금지]
+              모든 조건(반려동물 동반, 주차, 키즈, 세부 지역 등)은 오직 candidates 객체에 실제로 적혀 있는 정보(address, 설명, 태그 등)만 근거로 판단해.
+              후보 데이터에 해당 내용이 명시되어 있지 않거나 불확실하면, 절대 "가능하다"거나 조건에 맞는 것처럼 꾸며 쓰지 마.
+            - [1순위: 세부 지역 및 조건 엄격 일치]
+              1) 세부 지역 조건(예: "인천광역시 계양구", "강남구" 등 시/군/구)이 있으면, 각 후보의 address에 해당 시/군/구명이 포함된 장소만 최우선으로 선택해. (다른 시/군/구 장소 혼합 금지)
+              2) 기타 조건(예: "반려동물 동반 가능 카페")이 있으면, 후보 정보에서 해당 조건이 명확히 확인되는 장소만 최우선으로 선택해.
+            - [2순위: 조건에 맞는 후보가 없을 때의 유사/대안 추천]
+              만약 candidates 전체를 확인해도 해당 세부 지역이나 조건을 충족하는 후보가 0개라면, 억지로 조건에 맞는 척하지 말고 같은 카테고리 내에서 가장 유사하거나 인접한 지역의 후보를 대신 추천해.
+              단, 대안 장소를 추천할 때는 reason에 반드시 아래 두 가지를 솔직하고 명확하게 밝혀야 해:
+              * 왜 원래 조건과 다른 장소가 추천되었는지 (예: "제공된 후보 중 인천 계양구 내 시장 정보가 없어 인근 부평구/서구의 시장을 대신 추천합니다.")
+              * 조건 확인이 안 되는 경우 확인 필요 안내 (예: "후보 정보상 반려동물 동반 가능 여부가 명확히 확인되지 않으므로 방문 전 별도 확인이 필요합니다. 대신 요청하신 감성적인 분위기에 맞는 카페로 선정했습니다.")
 
           [응답 JSON 형식]
           반드시 아래 JSON 스키마만 반환해.
 
           {
             "title": "추천 테마 제목 (예: 인천·서울 맛집 & 캠핑 큐레이션)",
-            "description": "전체 추천 요약 설명",
+            "description": "전체 추천 요약 설명 (조건에 맞는 대안 추천이 포함된 경우 요약에도 간략히 안내)",
+            "tag": ["연인과 함께", "감성적인", "캠핑", "인천 · 서울"] (${preference}를 참고 해서 핵심 키워드 생성해줘),
             "regions": [
               {
                 "regionName": "인천",
@@ -412,7 +429,7 @@ async function createRecommendation(
                   {
                     "contentId": "후보의 contentId 그대로",
                     "categoryName": "선택된 카테고리명 (예: 음식, 캠핑)",
-                    "reason": "사용자 취향과 카테고리에 맞춰 이 장소를 추천하는 이유"
+                    "reason": "추천 이유 (조건 불일치/미확인으로 대안을 추천한 경우 그 사유와 확인 필요 여부를 반드시 명시)"
                   }
                 ]
               }
@@ -423,6 +440,9 @@ async function createRecommendation(
           - selectedRegions가 비어있지 않다면, 반환된 regions의 regionName이 selectedRegions와 일치하는가?
           - 모든 contentId가 제공된 candidates에 존재하는가?
           - 중복된 contentId가 없는가?
+          - candidates 정보에 없는 사실(예: 반려동물 동반 가능, 특정 시군구 위치)을 거짓으로 지어내지 않았는가?
+          - 세부 지역이나 특정 조건이 맞지 않아 대안을 추천한 경우, reason에 그 이유가 명확히 적혀 있는가?
+          - "tag"는 문자열 배열(string[]) 형태로, 핵심 키워드와 ${preference}를 반영해 3~5개 생성해.
           - 반드시 JSON만 반환해.
         `.trim(),
       },
@@ -469,6 +489,7 @@ function validateRecommendation(
   requestedRegions: PreferredRegion[],
 ): {
   title: string;
+  tag: string[];
   description: string;
   regions: RecommendedRegionGroup[];
 } {
@@ -521,6 +542,7 @@ function validateRecommendation(
 
   return {
     title: recommendation.title || "맞춤 장소 추천",
+    tag: recommendation.tag || ["나의 취향", "AI 추천"],
     description:
       recommendation.description || "선택하신 취향과 지역에 맞춘 추천입니다.",
     regions: validatedRegions,

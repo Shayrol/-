@@ -8,6 +8,7 @@ interface Props {
   onPrevious: () => void;
   onNext: () => void;
   handleRecommend: () => Promise<void>;
+  isNextDisabled: boolean;
 }
 
 export default function PreferenceNavigation({
@@ -15,9 +16,10 @@ export default function PreferenceNavigation({
   onPrevious,
   onNext,
   handleRecommend,
+  isNextDisabled,
 }: Props) {
   return (
-    <div className="fixed bottom-0 left-0 z-30 flex justify-between gap-10 py-4 px-6 w-full bg-[#F6F5F0]/95 border-t border-[#DEDFD8]">
+    <div className="fixed bottom-0 left-1/2 z-30 flex justify-between items-center gap-10 py-4 px-6 w-full max-w-7xl bg-[#F6F5F0]/95 border-t border-[#DEDFD8] -translate-x-1/2">
       <button
         onClick={onPrevious}
         disabled={currentStep === 1}
@@ -32,13 +34,19 @@ export default function PreferenceNavigation({
 
       <button
         onClick={currentStep === 6 ? handleRecommend : onNext}
-        className="
-          flex justify-center items-center gap-3 py-3 px-6 rounded-xl cursor-pointer
-          text-sm font-semibold text-white bg-[#EC5B3F] border border-[#EC5B3F]
-          max-md:flex-1 hover:bg-[#EC5B3F]/90
-        "
+        disabled={isNextDisabled}
+        className={`
+          flex justify-center items-center gap-3 py-3 px-6 rounded-xl
+          text-sm font-semibold text-white border
+          max-md:flex-1 transition-colors
+          ${
+            isNextDisabled
+              ? "bg-[#D8DAD4] border-[#D8DAD4] cursor-not-allowed"
+              : "bg-[#EC5B3F] cursor-pointer hover:bg-[#EC5B3F]/90"
+          }
+        `}
       >
-        {currentStep === 7 ? "취향 분석하기" : "다음"}
+        {currentStep === 6 ? "취향 분석하기" : "다음"}
         <ArrowRight className="w-4 h-4" />
       </button>
     </div>
