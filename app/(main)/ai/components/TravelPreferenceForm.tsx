@@ -155,6 +155,7 @@ import TravelAdditionalStep from "./steps/TravelAdditionalStep";
 import PreferenceProgress from "./PreferenceProgress";
 import PreferenceNavigation from "./PreferenceNevigation";
 import { TravelPreference } from "@/public/types/travel/preference";
+import Preference from "./result/Preference";
 
 const STORAGE_KEY = "yeodam_ai_recommendation_v1";
 
@@ -322,38 +323,39 @@ export default function AiPage() {
 
   if (result) {
     return (
-      <main className="flex flex-col justify-center gap-8 w-full py-16 px-6 max-w-7xl pb-32">
-        <div className="flex items-center justify-between gap-4 border-b pb-4">
-          <div>
-            <p className="text-sm text-muted-foreground">저장된 추천 결과</p>
-            <h1 className="text-2xl font-bold">
-              {/* 실제 결과 컴포넌트 구현 전 임시 타이틀 */}
-              추천 결과가 준비되었습니다
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleRetry({ resetPreference: false })}
-              className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted"
-            >
-              선택 유지하고 다시하기
-            </button>
-            <button
-              type="button"
-              onClick={() => handleRetry({ resetPreference: true })}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-            >
-              처음부터 다시하기
-            </button>
-          </div>
-        </div>
+      <Preference result={result} handleRetry={handleRetry} />
+      // <main className="flex flex-col justify-center gap-8 w-full py-16 px-6 max-w-7xl pb-32">
+      //   <div className="flex items-center justify-between gap-4 border-b pb-4">
+      //     <div>
+      //       <p className="text-sm text-muted-foreground">저장된 추천 결과</p>
+      //       <h1 className="text-2xl font-bold">
+      //         {/* 실제 결과 컴포넌트 구현 전 임시 타이틀 */}
+      //         추천 결과가 준비되었습니다
+      //       </h1>
+      //     </div>
+      // <div className="flex items-center gap-2">
+      //   <button
+      //     type="button"
+      //     onClick={() => handleRetry({ resetPreference: false })}
+      //     className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted"
+      //   >
+      //     선택 유지하고 다시하기
+      //   </button>
+      //   <button
+      //     type="button"
+      //     onClick={() => handleRetry({ resetPreference: true })}
+      //     className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+      //   >
+      //     처음부터 다시하기
+      //   </button>
+      // </div>
+      //   </div>
 
-        {/* TODO: 미구현 결과 컴포넌트(<RecommendationResult result={result} />)로 교체 */}
-        <pre className="overflow-x-auto rounded-xl border bg-muted/40 p-4 text-xs">
-          {JSON.stringify(result, null, 2)}
-        </pre>
-      </main>
+      //   {/* TODO: 미구현 결과 컴포넌트(<RecommendationResult result={result} />)로 교체 */}
+      //   <pre className="overflow-x-auto rounded-xl border bg-muted/40 p-4 text-xs">
+      //     {JSON.stringify(result, null, 2)}
+      //   </pre>
+      // </main>
     );
   }
 
