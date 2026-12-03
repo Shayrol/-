@@ -1,7 +1,7 @@
 export default function AiTravelFeatures() {
   return (
     <section className="flex justify-center items-center min-h-80 w-full bg-white">
-      <div className="flex flex-col justify-between items-start gap-10 w-full max-w-7xl p-6 lg:flex-row">
+      <div className="flex flex-col justify-between items-start gap-10 w-full max-w-6xl p-6 lg:flex-row">
         <div className="flex flex-col gap-3">
           <p className="text-[#EC5B3F] font-bold text-sm">여담의 여행 추천</p>
           <h2 className="text-black font-black text-3xl text-nowrap sm:text-4xl">

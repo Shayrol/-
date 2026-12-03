@@ -2,7 +2,7 @@ import PopularTravelSwiper from "./popular-travel-swiper";
 
 export default function PopularTravel() {
   return (
-    <section className="flex flex-col justify-center items-center gap-6 w-full max-w-7xl p-6">
+    <section className="flex flex-col justify-center items-center gap-6 w-full max-w-6xl p-6">
       <div className="flex justify-between items-center w-full">
         <div className="flex flex-col gap-3">
           <p className="text-[#EC5B3F] font-bold text-sm">TRENDING NOW</p>

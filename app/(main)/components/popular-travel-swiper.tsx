@@ -31,7 +31,7 @@ export default function PopularTravelSwiper() {
       {POPULAR_TRAVEL_LIST.map((travel, index) => (
         <SwiperSlide
           key={travel.id}
-          className="mr-5 !w-[calc((100%-12px*0.3)/1.3)] sm:!w-[calc((100%-16px*1.2)/2.2)] lg:!w-[calc((100%-20px*2)/3)] group cursor-pointer"
+          className="mr-5 w-[calc((100%-12px*0.3)/1.3)]! sm:w-[calc((100%-16px*1.2)/2.2)]! lg:w-[calc((100%-20px*2)/3)]! group cursor-pointer"
         >
           <Link
             href={`/travel/${travel.travelId}`}
@@ -45,7 +45,7 @@ export default function PopularTravelSwiper() {
               sizes="(max-width: 640px) 100vw, 50vw"
               className="object-cover transition-transform duration-300 group-hover:scale-110"
             />
-            <div className="absolute inset-0 bg-black/10" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/15 to-transparent" />
             <div className="flex w-full justify-between items-center z-10">
               <span className="flex flex-col gap-2">
                 <span className="text-sm font-medium text-white/75">

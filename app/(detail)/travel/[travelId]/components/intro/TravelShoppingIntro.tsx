@@ -53,7 +53,7 @@ export default function TravelShoppingIntro({ intro }: Props) {
     },
   ];
   return (
-    <section className="flex justify-center items-center w-full max-w-7xl px-4 sm:px-6">
+    <section className="mx-auto w-full max-w-6xl px-5 sm:px-8">
       <IntroInfoGrid items={items} />
     </section>
   );
