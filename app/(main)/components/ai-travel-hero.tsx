@@ -22,7 +22,7 @@ export default function AiTravelHero() {
           </h1>
 
           <p className="text-base leading-relaxed text-[#647069] sm:text-lg">
-            취향과 일정, 지금의 기분만 알려주세요.
+            취향과 지금의 기분만 알려주세요.
             <br className="hidden sm:inline" /> 복잡한 검색 대신 AI가 꼭 맞는
             여행지를 골라
             <br className="hidden sm:inline" /> 당신만의 여행 이야기를
@@ -34,7 +34,7 @@ export default function AiTravelHero() {
               href="/ai"
               className="group inline-flex items-center gap-3 rounded-full bg-[#EC5B3F] py-2.5 pl-6 pr-2.5 text-sm font-extrabold text-white shadow-lg shadow-[#EC5B3F]/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d94d32] hover:shadow-xl hover:shadow-[#EC5B3F]/30 sm:text-base"
             >
-              <span>관광지 검색하러 가기</span>
+              <span>관광지 추천받으러 가기</span>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#EC5B3F] transition-transform duration-200 group-hover:translate-x-0.5">
                 <ArrowRight className="h-4 w-4 stroke-[2.5]" />
               </span>

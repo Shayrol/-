@@ -9,8 +9,6 @@ interface Props {
 }
 
 export default function TravelLodgingIntro({ intro }: Props) {
-  console.log("dddddddddddddddddddddddddddddddd:", intro);
-
   const items = [
     {
       label: "입실시간",

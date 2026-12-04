@@ -28,8 +28,6 @@ export default function CategorySelector({
     TRAVEL_CATEGORY_CODES.find((category) => category.code === category1)
       ?.name ?? "전체";
 
-  console.log("category:", category2List);
-
   return (
     <div className="mb-3 w-full hidden md:block">
       {/* 지역 선택 영역 */}

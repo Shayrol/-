@@ -31,22 +31,6 @@ export default function RegionSelect({
 }: RegionSelectProps) {
   return (
     <>
-      {/* 모바일 (지역 선택) */}
-      {/* <div className="block md:hidden w-full">
-        <RegionSelectorM
-          regionCode={regionCode}
-          regionName={currentRegionName}
-          sigunguCode={sigunguCode}
-          sigunguName={currentSigunguName}
-          mobileStep={mobileStep}
-          setMobileStep={setMobileStep}
-          handleRegionSelect={handleRegionSelect}
-          isLoading={isLoading}
-          handleSigunguSelect={handleSigunguSelect}
-          sigunguList={sigunguList}
-        />
-      </div> */}
-
       {/* 웹 (지역 선택) */}
       <div className="hidden md:block w-full">
         <div onClick={onOpenChange}>

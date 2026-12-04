@@ -25,8 +25,6 @@ interface DetailProps {
 }
 
 export default function TravelDetail({ common, intro, image }: DetailProps) {
-  console.log("TravelDetail-intro: ", intro);
-
   return (
     <div className="flex flex-col justify-center items-center w-full mt-8">
       <section className="flex flex-col justify-center items-start gap-6 mb-8 w-full max-w-7xl px-4 sm:px-6">

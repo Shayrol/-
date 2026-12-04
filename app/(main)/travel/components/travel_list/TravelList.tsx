@@ -50,8 +50,6 @@ export default function TravelList({ searchParams }: TravelListProps) {
     staleTime: 1000 * 60 * 10,
   });
 
-  console.log("data: ", data);
-
   const currentPage = Number(searchParams.page || "1");
 
   const body = data?.response?.body;
@@ -59,8 +57,6 @@ export default function TravelList({ searchParams }: TravelListProps) {
   const numOfRows = 30;
   const totalPage = Math.ceil(totalCount / numOfRows);
 
-  // if (isLoading)
-  //   return <div className="py-10 text-center">데이터를 불러오는 중...</div>;
   if (isError)
     return (
       <div className="py-10 text-center text-red-500">에러가 발생했습니다.</div>
@@ -69,27 +65,35 @@ export default function TravelList({ searchParams }: TravelListProps) {
   const items = data?.response.body.items.item ?? [];
 
   return (
-    <div className="mt-8">
-      <div className="flex text-center gap-1 py-2">
-        <h4 className="text-sm font-bold">검색결과</h4>
-        <span className="text-sm">{totalCount.toLocaleString("ko-KR")}개</span>
-      </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {isLoading ? (
-          Array.from({ length: 30 }).map((_, index) => (
-            <CardImageSkeleton key={index} />
-          ))
-        ) : items.length > 0 ? (
-          items.map((travel, index) => (
-            <Link key={travel.contentid} href={`/travel/${travel.contentid}`}>
-              <CardImage key={travel.contentid} travel={travel} index={index} />
-            </Link>
-          ))
-        ) : (
-          <div className="col-span-full py-10 text-center text-gray-400">
-            검색 결과가 없습니다.
-          </div>
-        )}
+    <div className="flex flex-col w-full mt-8 gap-10">
+      <div className="flex flex-col w-full">
+        <div className="flex text-center gap-1 py-2">
+          <h4 className="text-sm font-bold">검색결과</h4>
+          <span className="text-sm">
+            {totalCount.toLocaleString("ko-KR")}개
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {isLoading ? (
+            Array.from({ length: 30 }).map((_, index) => (
+              <CardImageSkeleton key={index} />
+            ))
+          ) : items.length > 0 ? (
+            items.map((travel, index) => (
+              <Link key={travel.contentid} href={`/travel/${travel.contentid}`}>
+                <CardImage
+                  key={travel.contentid}
+                  travel={travel}
+                  index={index}
+                />
+              </Link>
+            ))
+          ) : (
+            <div className="col-span-full py-10 text-center text-gray-400">
+              검색 결과가 없습니다.
+            </div>
+          )}
+        </div>
       </div>
 
       {items.length > 0 && (

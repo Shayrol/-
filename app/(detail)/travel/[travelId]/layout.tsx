@@ -13,10 +13,6 @@ export default async function DetailLayout({
   const { travelId } = await params;
 
   const data = await getCommonInfo(travelId);
-  // const travel = data.response.body.items.item[0];
-
-  console.log("travel data", data);
-  // console.log("travel", travel);
 
   return (
     <>

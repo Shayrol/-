@@ -13,10 +13,6 @@ export default function TravelOverview({ overview }: TravelOverviewProps) {
 
   const textRef = useRef<HTMLParagraphElement>(null);
 
-  // useEffect(() => {
-  //   setIsExpanded(false);
-  // }, [overview]);
-
   useEffect(() => {
     const element = textRef.current;
 

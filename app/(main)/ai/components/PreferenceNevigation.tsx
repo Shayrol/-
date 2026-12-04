@@ -1,4 +1,3 @@
-// 이전, 다음 버튼
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -19,36 +18,36 @@ export default function PreferenceNavigation({
   isNextDisabled,
 }: Props) {
   return (
-    <div className="fixed bottom-0 left-1/2 z-30 flex justify-between items-center gap-10 py-4 px-6 w-full max-w-7xl bg-[#F6F5F0]/95 border-t border-[#DEDFD8] -translate-x-1/2">
-      <button
-        onClick={onPrevious}
-        disabled={currentStep === 1}
-        className={`
-          flex justify-center items-center gap-3 py-3 px-6 rounded-xl cursor-pointer text-xs font-semibold text-[#647069] border border-[#D8DAD4]
-          ${currentStep === 1 ? "opacity-0" : ""}
-        `}
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <p className="hidden sm:block">이전</p>
-      </button>
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/5 bg-[#F6F5F0]/95 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+        <button
+          type="button"
+          onClick={onPrevious}
+          disabled={currentStep === 1}
+          className={`flex items-center justify-center gap-2 rounded-xl border border-[#D8DAD4] bg-white px-5 py-3 text-xs font-semibold text-[#647069] transition-colors hover:bg-neutral-50 sm:text-sm ${
+            currentStep === 1
+              ? "pointer-events-none opacity-0"
+              : "cursor-pointer"
+          }`}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span className="hidden sm:inline">이전</span>
+        </button>
 
-      <button
-        onClick={currentStep === 6 ? handleRecommend : onNext}
-        disabled={isNextDisabled}
-        className={`
-          flex justify-center items-center gap-3 py-3 px-6 rounded-xl
-          text-sm font-semibold text-white border
-          max-md:flex-1 transition-colors
-          ${
+        <button
+          type="button"
+          onClick={currentStep === 6 ? handleRecommend : onNext}
+          disabled={isNextDisabled}
+          className={`flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white transition-colors max-sm:flex-1 ${
             isNextDisabled
-              ? "bg-[#D8DAD4] border-[#D8DAD4] cursor-not-allowed"
-              : "bg-[#EC5B3F] cursor-pointer hover:bg-[#EC5B3F]/90"
-          }
-        `}
-      >
-        {currentStep === 6 ? "취향 분석하기" : "다음"}
-        <ArrowRight className="w-4 h-4" />
-      </button>
+              ? "cursor-not-allowed bg-[#D8DAD4]"
+              : "cursor-pointer bg-[#EC5B3F] hover:bg-[#d94d32]"
+          }`}
+        >
+          <span>{currentStep === 6 ? "취향 분석하기" : "다음"}</span>
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
     </div>
   );
 }
