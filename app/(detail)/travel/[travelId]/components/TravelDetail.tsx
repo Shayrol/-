@@ -27,7 +27,7 @@ interface DetailProps {
 export default function TravelDetail({ common, intro, image }: DetailProps) {
   return (
     <div className="flex flex-col justify-center items-center w-full mt-8">
-      <section className="flex flex-col justify-center items-start gap-6 mb-8 w-full max-w-7xl px-4 sm:px-6">
+      <section className="flex flex-col justify-center items-start gap-6 mb-8 w-full max-w-6xl px-5 sm:px-8">
         {/* 브레드크럼 내비게이션 */}
         <div className="flex justify-start items-center gap-2">
           <Link
@@ -84,7 +84,7 @@ export default function TravelDetail({ common, intro, image }: DetailProps) {
 
       {/* 장소 설명 및 지도 */}
       <section className="flex justify-center items-center w-full py-8  md:py-12 lg:py-12">
-        <div className="flex flex-col justify-start items-start gap-10 w-full max-w-7xl px-4 sm:px-6 md:flex-row">
+        <div className="flex flex-col justify-start items-start gap-10 w-full max-w-6xl px-4 sm:px-6 md:flex-row">
           <article className="flex-1 flex flex-col justify-center items-start gap-4 w-full">
             <p className="text-sm font-bold text-[#EC5B3F]">ABOUT THIS PLACE</p>
             <h2 className="text-3xl font-black text-[#17211B] sm:text-4xl">
@@ -118,7 +118,7 @@ export default function TravelDetail({ common, intro, image }: DetailProps) {
               mlevel={common.mlevel}
               title={common.title}
               zipcode={common.zipcode}
-              className="w-full h-100"
+              className="w-full aspect-video"
             />
 
             <div className="flex flex-col gap-4 py-[clamp(1rem,2cqw,1.5rem)] px-[clamp(1.5rem,2cqw,2rem)]">

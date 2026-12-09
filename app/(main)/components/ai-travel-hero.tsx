@@ -4,7 +4,7 @@ import Image from "next/image";
 
 export default function AiTravelHero() {
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
+    <section className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-16 lg:py-18">
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
         {/* 좌측 텍스트 및 CTA 영역 */}
         <div className="flex flex-col items-start gap-6 lg:col-span-5 lg:gap-7">

@@ -1,5 +1,6 @@
 import HeaderBackButton from "@/components/layout/header/header.back.button";
 import { getCommonInfo } from "../../../service/travel/travel_detail/detail.api";
+import Footer from "@/components/layout/footer/footer";
 
 interface DetailLayoutProps {
   children: React.ReactNode;
@@ -18,6 +19,7 @@ export default async function DetailLayout({
     <>
       <HeaderBackButton data={data} />
       <main className="w-full flex justify-center">{children}</main>
+      <Footer />
     </>
   );
 }

@@ -14,8 +14,8 @@ export default function HeaderBackButton({
   const travel = data.response.body.items.item[0];
 
   return (
-    <header className="sticky flex justify-center items-center top-0 z-50 w-full h-20 border-b bg-[#F6F5F0]">
-      <div className="relative mx-auto flex h-14 w-full max-w-7xl items-center px-4 sm:h-16 sm:px-6">
+    <header className="sticky flex justify-center items-center top-0 z-50 w-full border-b border-black/5 bg-[#F6F5F0]/85 backdrop-blur-md">
+      <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center px-5 sm:h-20 sm:px-8">
         <button onClick={() => router.back()} className="cursor-pointer">
           <ChevronLeft className="w-6 h-6" />
         </button>
