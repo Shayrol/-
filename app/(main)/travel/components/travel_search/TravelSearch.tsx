@@ -247,7 +247,7 @@ export default function TravelSearch() {
 
   return (
     <section className="w-full flex flex-col gap-3">
-      <div className="flex flex-col justify-center items-start py-3 w-full h-fit sm:h-56">
+      <div className="flex flex-col justify-center items-start gap-2 py-3 w-full h-fit sm:h-56">
         <div className="flex items-center gap-2 text-[#EC5B3F]">
           <Astroid className="w-4 h-4" />
           <p className="text-sm font-bold">FIND YOUR PLACE</p>

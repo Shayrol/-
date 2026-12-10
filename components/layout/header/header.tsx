@@ -40,7 +40,7 @@ export default function Header() {
 
           <Link
             href="/travel"
-            className="group inline-flex items-center gap-2 rounded-full bg-[#17211B] py-2.5 pl-4 pr-3 text-sm font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#EC5B3F] hover:shadow-md hover:shadow-[#EC5B3F]/20"
+            className="group inline-flex items-center gap-2 rounded-full bg-[#17211B] py-2.5 pl-4 pr-3 text-sm font-medium text-white shadow-xs transition-all duration-200 hover:bg-[#EC5B3F] hover:shadow-md hover:shadow-[#EC5B3F]/20"
           >
             <span>여행지 찾기</span>
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 transition-transform duration-200 group-hover:translate-x-0.5">

@@ -37,7 +37,7 @@ export default function TravelOverview({ overview }: TravelOverviewProps) {
           ref={textRef}
           className={`
             text-sm leading-7 text-[#647069]
-            sm:text-base sm:leading-8
+            sm:text-base sm:leading-8 font-medium
             ${!isExpanded ? "line-clamp-5" : ""}
           `}
         >
@@ -58,7 +58,7 @@ export default function TravelOverview({ overview }: TravelOverviewProps) {
             onClick={() => setIsExpanded((prev) => !prev)}
             className="
               inline-flex items-center gap-1
-              text-sm font-semibold text-[#EC5B3F]
+              text-sm font-medium text-[#EC5B3F]
               hover:text-[#d94b32]
               transition-colors duration-200
             "

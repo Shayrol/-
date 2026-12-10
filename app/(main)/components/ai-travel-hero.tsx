@@ -8,7 +8,7 @@ export default function AiTravelHero() {
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
         {/* 좌측 텍스트 및 CTA 영역 */}
         <div className="flex flex-col items-start gap-6 lg:col-span-5 lg:gap-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#EC5B3F]/20 bg-[#FEE5DC]/60 px-3.5 py-1.5 text-xs font-bold text-[#EC5B3F] sm:text-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#EC5B3F]/20 bg-[#FEE5DC]/60 px-3.5 py-1.5 text-xs font-medium text-[#EC5B3F] sm:text-sm">
             <Sparkle className="h-3.5 w-3.5 fill-[#EC5B3F]/20 text-[#EC5B3F]" />
             <span>AI가 발견하는 나만의 여행</span>
           </div>
@@ -32,7 +32,7 @@ export default function AiTravelHero() {
           <div className="pt-1">
             <Link
               href="/ai"
-              className="group inline-flex items-center gap-3 rounded-full bg-[#EC5B3F] py-2.5 pl-6 pr-2.5 text-sm font-extrabold text-white shadow-lg shadow-[#EC5B3F]/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d94d32] hover:shadow-xl hover:shadow-[#EC5B3F]/30 sm:text-base"
+              className="group inline-flex items-center gap-3 rounded-full bg-[#EC5B3F] py-2 pl-6 pr-2.5 text-sm font-medium text-white shadow-lg shadow-[#EC5B3F]/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d94d32] hover:shadow-xl hover:shadow-[#EC5B3F]/30 sm:text-base"
             >
               <span>관광지 추천받으러 가기</span>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#EC5B3F] transition-transform duration-200 group-hover:translate-x-0.5">
@@ -60,7 +60,7 @@ export default function AiTravelHero() {
             <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/20 to-black/10" />
 
             <div className="relative z-10 flex items-center justify-between">
-              <span className="inline-flex items-center rounded-full bg-[#EC5B3F] px-3 py-1 text-xs font-bold text-white shadow-xs">
+              <span className="inline-flex items-center rounded-full bg-[#EC5B3F] px-3 pt-1.5 pb-1 text-xs font-medium text-white shadow-xs">
                 지금 가장 인기
               </span>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition-colors group-hover:bg-white group-hover:text-neutral-900">
@@ -73,7 +73,7 @@ export default function AiTravelHero() {
                 <MapPin className="h-3.5 w-3.5 text-white/80" />
                 용인
               </p>
-              <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              <h2 className="text-2xl tracking-tight text-white sm:text-3xl">
                 에버랜드
               </h2>
             </div>
@@ -105,7 +105,7 @@ export default function AiTravelHero() {
                 <MapPin className="h-3 w-3 text-white/80" />
                 강남
               </p>
-              <h2 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+              <h2 className="text-lg tracking-tight text-white sm:text-xl">
                 코엑스
               </h2>
             </div>
@@ -137,7 +137,7 @@ export default function AiTravelHero() {
                 <MapPin className="h-3 w-3 text-white/80" />
                 고양
               </p>
-              <h2 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+              <h2 className="text-lg tracking-tight text-white sm:text-xl">
                 킨텍스
               </h2>
             </div>

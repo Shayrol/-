@@ -24,7 +24,7 @@ export default function PreferenceNavigation({
           type="button"
           onClick={onPrevious}
           disabled={currentStep === 1}
-          className={`flex items-center justify-center gap-2 rounded-xl border border-[#D8DAD4] bg-white px-5 py-3 text-xs font-semibold text-[#647069] transition-colors hover:bg-neutral-50 sm:text-sm ${
+          className={`flex items-center justify-center gap-2 rounded-xl border border-[#D8DAD4] bg-white px-5 py-3 text-xs font-medium text-[#647069] transition-colors hover:bg-neutral-50 sm:text-sm ${
             currentStep === 1
               ? "pointer-events-none opacity-0"
               : "cursor-pointer"
@@ -38,7 +38,7 @@ export default function PreferenceNavigation({
           type="button"
           onClick={currentStep === 6 ? handleRecommend : onNext}
           disabled={isNextDisabled}
-          className={`flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white transition-colors max-sm:flex-1 ${
+          className={`flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-medium text-white transition-colors max-sm:flex-1 ${
             isNextDisabled
               ? "cursor-not-allowed bg-[#D8DAD4]"
               : "cursor-pointer bg-[#EC5B3F] hover:bg-[#d94d32]"

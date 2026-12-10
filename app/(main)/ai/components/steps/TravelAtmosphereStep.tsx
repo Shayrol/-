@@ -12,11 +12,12 @@ interface Props {
 }
 
 const TRAVEL_MOOD = [
-  { title: "여유롭고 조용한" },
-  { title: "활기차고 즐거운" },
-  { title: "감성적이고 분위기 있는" },
-  { title: "특별하고 이색적인" },
-  { title: "자연속에서 즐기는" },
+  { title: "탁 트인 뷰·개방감" },
+  { title: "아늑하고 프라이빗한" },
+  { title: "레트로·빈티지 감성" },
+  { title: "세련되고 모던한" },
+  { title: "밤이 아름다운 야경" },
+  { title: "사진 남기기 좋은 포토존" },
 ];
 
 export default function TravelAtmosphereStep({ value, onChange }: Props) {
@@ -75,7 +76,7 @@ export default function TravelAtmosphereStep({ value, onChange }: Props) {
                 <span className="text-xs font-normal text-[#ACB1AD]">
                   0{index + 1}
                 </span>
-                <strong className="text-base font-bold text-[#54635A]">
+                <strong className="text-base font-medium text-[#54635A]">
                   {item.title}
                 </strong>
               </div>

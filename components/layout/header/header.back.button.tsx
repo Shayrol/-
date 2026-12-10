@@ -19,7 +19,7 @@ export default function HeaderBackButton({
         <button onClick={() => router.back()} className="cursor-pointer">
           <ChevronLeft className="w-6 h-6" />
         </button>
-        <h2 className="absolute left-1/2 max-w-[70%] -translate-x-1/2 truncate text-lg font-semibold">
+        <h2 className="absolute left-1/2 max-w-[70%] -translate-x-1/2 truncate text-lg font-medium">
           {travel.title}
         </h2>
       </div>

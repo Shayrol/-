@@ -70,18 +70,16 @@ export default function RegionSelectorM({
             <div className="flex min-w-0 items-center gap-1.5 text-sm">
               {regionCode ? (
                 <>
-                  <span className="font-semibold text-[#EC5B3F]">
-                    {regionName}
-                  </span>
+                  <span className="text-[#EC5B3F]">{regionName}</span>
 
-                  <span className="text-gray-300 font-bold">/</span>
+                  <span className="text-gray-300">/</span>
 
-                  <span className="truncate text-gray-600 font-medium">
+                  <span className="truncate text-gray-600">
                     {sigunguCode ? sigunguName : "전체"}
                   </span>
                 </>
               ) : (
-                <span className="text-gray-500 font-medium">전체 지역</span>
+                <span className="text-gray-500">전체 지역</span>
               )}
             </div>
           </div>
@@ -106,7 +104,7 @@ export default function RegionSelectorM({
                 </button>
               )}
 
-              <DrawerTitle className="text-base font-bold text-gray-900">
+              <DrawerTitle className="text-base text-gray-900">
                 {mobileStep === "sido"
                   ? "시/도 선택"
                   : `${regionName} 시/군/구 선택`}
@@ -147,7 +145,7 @@ export default function RegionSelectorM({
                       disabled={isLoading}
                       className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                         isSelected
-                          ? "bg-[#EC5B3F]/10 font-semibold text-[#EC5B3F]"
+                          ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
                           : "text-gray-700 hover:bg-gray-50"
                       } disabled:cursor-not-allowed disabled:opacity-50`}
                     >
@@ -181,7 +179,7 @@ export default function RegionSelectorM({
                       onClick={() => handleSigunguSelect("")}
                       className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                         sigunguCode === ""
-                          ? "bg-[#EC5B3F]/10 font-semibold text-[#EC5B3F]"
+                          ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
                           : "text-gray-700 hover:bg-gray-50"
                       }`}
                     >
@@ -212,7 +210,7 @@ export default function RegionSelectorM({
                             onClick={() => handleSigunguSelect(item.code)}
                             className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                               isSelected
-                                ? "bg-[#EC5B3F]/10 font-semibold text-[#EC5B3F]"
+                                ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
                                 : "text-gray-700 hover:bg-gray-50"
                             }`}
                           >

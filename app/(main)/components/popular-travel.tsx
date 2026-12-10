@@ -5,7 +5,7 @@ export default function PopularTravel() {
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-16 sm:gap-10 sm:px-8 sm:py-20">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-6">
         <div className="flex flex-col gap-2">
-          <span className="inline-flex w-fit items-center rounded-full bg-[#FEE5DC]/70 px-3 py-1 text-xs font-extrabold tracking-wider text-[#EC5B3F]">
+          <span className="inline-flex w-fit items-center rounded-full bg-[#FEE5DC]/70 px-3 py-1 text-xs font-medium tracking-wider text-[#EC5B3F]">
             TRENDING NOW
           </span>
           <h2 className="text-3xl font-black leading-tight tracking-tight text-[#17211B] sm:text-4xl">

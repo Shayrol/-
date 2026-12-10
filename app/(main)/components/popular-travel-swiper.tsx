@@ -49,10 +49,10 @@ export default function PopularTravelSwiper() {
             <div className="flex w-full justify-between items-center z-10">
               <span className="flex flex-col gap-2">
                 <span className="text-sm font-medium text-white/75">
-                  {String(index + 1).padStart(2, "0")}▪{travel.region}
+                  {String(index + 1).padStart(2, "0")} ▪ {travel.region}
                 </span>
 
-                <strong className="text-xl font-extrabold text-white">
+                <strong className="text-xl font-medium text-white">
                   {travel.name}
                 </strong>
               </span>

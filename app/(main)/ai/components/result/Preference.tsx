@@ -29,12 +29,12 @@ export default function Preference({ result, handleRetry }: Props) {
     }, 0) ?? 0;
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12 pb-28 md:gap-10">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6  px-5 sm:px-8 py-8 sm:py-12 pb-28 md:gap-10">
       {/* 상단 제목 / 간략 설명 / 태그 */}
       <header className="flex flex-col gap-3 bg-[#17211B] rounded-xl p-6">
         <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1">
           <Sparkles className="h-3.5 w-3.5 text-[#EC5B3F]" />
-          <span className="text-xs font-semibold text-[#FFD2C6]">
+          <span className="text-xs font-medium text-[#FFD2C6]">
             AI TRAVEL CURATION
           </span>
         </div>
@@ -42,7 +42,7 @@ export default function Preference({ result, handleRetry }: Props) {
           취향을 담아 완성한 여행
         </p>
 
-        <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+        <h1 className="text-xl font-medium tracking-tight text-white sm:text-2xl">
           {result?.data.title}
         </h1>
 
@@ -57,7 +57,7 @@ export default function Preference({ result, handleRetry }: Props) {
             {result.data.tag.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-white/8 px-2.5 py-1 text-xs font-medium text-white/75"
+                className="flex justify-center items-center rounded-full bg-white/8 px-2.5 pt-1.5 pb-1 text-xs font-normal text-white/75"
               >
                 # {tag}
               </span>
@@ -73,7 +73,7 @@ export default function Preference({ result, handleRetry }: Props) {
             <span className="text-xs font-semibold tracking-wider text-[#EC5B3F]">
               CURATED PLACES
             </span>
-            <h2 className="text-lg font-semibold text-[#1E2420] sm:text-xl">
+            <h2 className="text-lg font-medium text-[#1E2420] sm:text-xl">
               취향에 꼭 맞는 {totalPlaces}곳을 찾았어요
             </h2>
             <p className="text-xs text-[#6B756E] sm:text-sm">
@@ -88,10 +88,10 @@ export default function Preference({ result, handleRetry }: Props) {
                   <button
                     type="button"
                     onClick={() => handleRetry({ resetPreference: false })}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#ECECE7] bg-white px-3.5 py-2 text-xs font-medium text-[#1E2420] shadow-xs transition-colors hover:border-[#EC5B3F]/40 hover:bg-[#F6F5F0] sm:text-sm cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#ECECE7] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1E2420] shadow-xs transition-colors hover:border-[#EC5B3F]/40 hover:bg-[#F6F5F0] sm:text-sm cursor-pointer"
                   >
                     <RefreshCw className="h-3.5 w-3.5 text-[#EC5B3F]" />
-                    <span>수정하기</span>
+                    <span className="pt-0.5">수정하기</span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="text-xs">
@@ -104,10 +104,10 @@ export default function Preference({ result, handleRetry }: Props) {
                   <button
                     type="button"
                     onClick={() => handleRetry({ resetPreference: true })}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#F6F5F0] px-3.5 py-2 text-xs font-medium text-[#566159] transition-colors hover:bg-[#ECECE7] hover:text-[#1E2420] sm:text-sm cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#F6F5F0] px-3.5 py-1.5 text-xs font-medium text-[#566159] transition-colors hover:bg-[#ECECE7] hover:text-[#1E2420] sm:text-sm cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    <span>처음부터</span>
+                    <span className="pt-0.5">처음부터</span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="text-xs">
@@ -122,7 +122,7 @@ export default function Preference({ result, handleRetry }: Props) {
           {result?.data.regions.map((region) => (
             <div key={region.regionName} className="flex w-full flex-col gap-4">
               <div className="flex flex-col items-start justify-center border-b border-[#ECECE7] pb-2">
-                <h3 className="text-base font-semibold text-[#1E2420] sm:text-lg">
+                <h3 className="text-base font-medium text-[#1E2420] sm:text-lg">
                   {region.regionName}
                 </h3>
                 <p className="text-xs font-normal text-[#8A928D]">
@@ -162,7 +162,7 @@ export default function Preference({ result, handleRetry }: Props) {
                         <div className="flex flex-1 flex-col justify-between gap-3 p-4 pt-0">
                           <div className="flex flex-col gap-1.5 min-w-0">
                             <CardHeader className="p-0">
-                              <CardTitle className="truncate text-base font-semibold text-[#1E2420]">
+                              <CardTitle className="truncate text-base font-medium text-[#1E2420]">
                                 {place.title}
                               </CardTitle>
                             </CardHeader>

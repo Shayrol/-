@@ -23,18 +23,16 @@ export default function CategoryTrigger({
         <div className="flex min-w-0 items-center gap-1.5 text-sm">
           {category1 ? (
             <>
-              <span className="font-semibold text-[#EC5B3F]">
-                {category1Name}
-              </span>
+              <span className="text-[#EC5B3F]">{category1Name}</span>
 
-              <span className="text-gray-300 font-bold">/</span>
+              <span className="text-gray-300">/</span>
 
-              <span className="truncate text-gray-600 font-medium">
+              <span className="truncate text-gray-600">
                 {category2 ? category2Name : "전체"}
               </span>
             </>
           ) : (
-            <span className="text-gray-500 font-medium">전체 카테고리</span>
+            <span className="text-gray-500">전체 카테고리</span>
           )}
         </div>
       </div>

@@ -60,12 +60,12 @@ export default function TravelInterestStep({ value, onChange }: Props) {
         </p>
       </div>
 
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center gap-2">
         <p className="text-sm text-gray-500">
           관심 있는 여행지를 선택해 주세요.
         </p>
 
-        <span className="text-sm font-semibold text-[#EC5B3F]">
+        <span className="text-sm font-medium text-[#EC5B3F]">
           {value.length} / 5
         </span>
       </div>
@@ -104,7 +104,7 @@ export default function TravelInterestStep({ value, onChange }: Props) {
                   className={`w-6 h-6 ${isSelected ? "text-[#EC5B3F]" : "text-[#54635A]"}`}
                 />
               </span>
-              <strong className="text-base font-bold text-[#54635A]">
+              <strong className="text-base font-medium text-[#54635A]">
                 {item.name}
               </strong>
               <span

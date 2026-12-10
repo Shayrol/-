@@ -23,16 +23,16 @@ export default function RegionTrigger({
         <div className="flex min-w-0 items-center gap-1.5 text-sm">
           {regionCode ? (
             <>
-              <span className="font-semibold text-[#EC5B3F]">{regionName}</span>
+              <span className="text-[#EC5B3F]">{regionName}</span>
 
-              <span className="text-gray-300 font-bold">/</span>
+              <span className="text-gray-300">/</span>
 
-              <span className="truncate text-gray-600 font-medium">
+              <span className="truncate text-gray-600">
                 {sigunguCode ? sigunguName : "전체"}
               </span>
             </>
           ) : (
-            <span className="text-gray-500 font-medium">전체 지역</span>
+            <span className="text-gray-500">전체 지역</span>
           )}
         </div>
       </div>

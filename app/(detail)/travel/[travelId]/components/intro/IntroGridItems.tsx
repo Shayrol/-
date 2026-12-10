@@ -28,14 +28,14 @@ export default function IntroInfoGrid({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span
-              className="h-5 w-1.5 rounded-full bg-[#EC5B3F]"
+              className="h-5 w-1 rounded-full bg-[#EC5B3F]"
               aria-hidden="true"
             />
-            <h3 className="text-lg font-extrabold tracking-tight text-[#17211B] sm:text-xl">
+            <h3 className="text-lg font-medium tracking-tight text-[#17211B] sm:text-xl pt-0.5">
               {title}
             </h3>
           </div>
-          <span className="rounded-full bg-[#F6F5F0] px-3 py-1 text-xs font-bold text-[#647069]">
+          <span className="rounded-full bg-[#F6F5F0] px-3 pt-1.5 pb-1 text-xs font-medium text-[#647069]">
             총 {items.length}개 항목
           </span>
         </div>
@@ -50,7 +50,7 @@ export default function IntroInfoGrid({
           return (
             <div
               key={item.label}
-              className={`group relative flex w-full flex-col justify-between gap-4 rounded-3xl border p-5 transition-all duration-200 sm:p-6 ${
+              className={`group relative flex w-full flex-col justify-start gap-4 rounded-3xl border p-5 transition-all duration-200 sm:p-6 ${
                 item.isHighlight
                   ? "border-[#EC5B3F]/25 bg-[#FEE5DC]/40 shadow-2xs hover:border-[#EC5B3F]/45 hover:bg-[#FEE5DC]/60"
                   : "border-black/5 bg-[#F6F5F0] hover:-translate-y-0.5 hover:border-black/10 hover:bg-white hover:shadow-sm"
@@ -60,7 +60,7 @@ export default function IntroInfoGrid({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${
                       item.isHighlight
                         ? "bg-[#EC5B3F] text-white shadow-xs shadow-[#EC5B3F]/25"
                         : "bg-white text-[#EC5B3F] shadow-2xs"
@@ -69,7 +69,7 @@ export default function IntroInfoGrid({
                     {item.icon}
                   </div>
                   <span
-                    className={`text-xs font-bold tracking-tight sm:text-sm ${
+                    className={`text-xs font-medium tracking-tight sm:text-sm ${
                       item.isHighlight ? "text-[#EC5B3F]" : "text-[#647069]"
                     }`}
                   >
@@ -78,7 +78,7 @@ export default function IntroInfoGrid({
                 </div>
 
                 {item.isHighlight && (
-                  <span className="shrink-0 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-extrabold text-[#EC5B3F] shadow-2xs">
+                  <span className="shrink-0 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-[#EC5B3F] shadow-2xs">
                     필수 확인
                   </span>
                 )}
@@ -86,12 +86,12 @@ export default function IntroInfoGrid({
 
               {/* 하단: 안내 내용 */}
               <p
-                className={`whitespace-pre-line wrap-break-word text-sm leading-relaxed sm:text-[15px] ${
+                className={`whitespace-pre-line wrap-break-word text-sm leading-relaxed sm:text-[15px] font-medium ${
                   formattedValue
                     ? item.isHighlight
-                      ? "font-bold text-[#17211B]"
-                      : "font-semibold text-[#17211B]"
-                    : "font-medium text-[#647069]/60"
+                      ? "text-[#17211B]"
+                      : "text-[#17211B]"
+                    : "text-[#647069]/60"
                 }`}
               >
                 {formattedValue === "-"

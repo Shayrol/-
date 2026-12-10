@@ -78,7 +78,7 @@ export default function TravelRegionStep({ value, onChange }: Props) {
                       />
                     </span>
                     <div className="flex flex-col justify-center items-start gap-2">
-                      <strong className="text-base font-bold text-[#17211B]">
+                      <strong className="text-base font-medium text-[#17211B]">
                         지역 상관없음
                       </strong>
                       <small className="text-xs font-normal text-[#89918C]">
@@ -103,7 +103,7 @@ export default function TravelRegionStep({ value, onChange }: Props) {
                 </>
               ) : (
                 <>
-                  <strong className="text-sm font-bold text-[#54635A] sm:text-base">
+                  <strong className="text-sm font-medium text-[#54635A] sm:text-base">
                     {item.name}
                   </strong>
                   <span

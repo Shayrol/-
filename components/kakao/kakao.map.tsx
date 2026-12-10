@@ -73,7 +73,7 @@ export default function KakaoMap({
             font-size: 10px;
             font-weight: 700;
             color: #EC5B3F;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
           ">
             YEODAM · TRAVEL
           </div>

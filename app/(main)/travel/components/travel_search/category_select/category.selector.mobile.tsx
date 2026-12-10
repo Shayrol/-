@@ -11,7 +11,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { ArrowLeft, Check, ChevronRight, Map, MapPin } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Map } from "lucide-react";
 import { Dispatch, SetStateAction } from "react";
 
 interface RegionSelectorMProps {
@@ -65,18 +65,16 @@ export default function CategorySelectorM({
             <div className="flex min-w-0 items-center gap-1.5 text-sm">
               {categoryCode1 ? (
                 <>
-                  <span className="font-semibold text-[#EC5B3F]">
-                    {categoryName1}
-                  </span>
+                  <span className="text-[#EC5B3F]">{categoryName1}</span>
 
                   <span className="text-gray-300 font-bold">/</span>
 
-                  <span className="truncate text-gray-600 font-medium">
+                  <span className="truncate text-gray-600">
                     {categoryCode2 ? categoryName2 : "전체"}
                   </span>
                 </>
               ) : (
-                <span className="text-gray-500 font-medium">전체 카테고리</span>
+                <span className="text-gray-500">전체 카테고리</span>
               )}
             </div>
           </div>
@@ -101,10 +99,8 @@ export default function CategorySelectorM({
                 </button>
               )}
 
-              <DrawerTitle className="text-base font-bold text-gray-900">
-                {mobileStep === "ct1"
-                  ? "시/도 선택"
-                  : `${categoryName1} 시/군/구 선택`}
+              <DrawerTitle className="text-base text-gray-900">
+                {mobileStep === "ct1" ? "카테고리 선택" : `${categoryName1}`}
               </DrawerTitle>
             </div>
 
@@ -112,7 +108,7 @@ export default function CategorySelectorM({
 
             {categoryCode1 && (
               <div className="mt-2 flex items-center gap-1.5 text-left text-xs text-gray-500">
-                <MapPin className="h-3.5 w-3.5" />
+                <Map className="h-3.5 w-3.5" />
 
                 <span>
                   {categoryName1}
@@ -123,7 +119,7 @@ export default function CategorySelectorM({
           </DrawerHeader>
 
           {/* ------------------------------------------------ */}
-          {/* 지역 목록 */}
+          {/* 카테고리 목록 */}
           {/* ------------------------------------------------ */}
 
           <div className="max-h-[60vh] overflow-y-auto p-4">
@@ -142,7 +138,7 @@ export default function CategorySelectorM({
                       disabled={isLoading}
                       className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                         isSelected
-                          ? "bg-[#EC5B3F]/10 font-semibold text-[#EC5B3F]"
+                          ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
                           : "text-gray-700 hover:bg-gray-50"
                       } disabled:cursor-not-allowed disabled:opacity-50`}
                     >
@@ -176,7 +172,7 @@ export default function CategorySelectorM({
                       onClick={() => handleCategory2Select("")}
                       className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                         categoryCode2 === ""
-                          ? "bg-[#EC5B3F]/10 font-semibold text-[#EC5B3F]"
+                          ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
                           : "text-gray-700 hover:bg-gray-50"
                       }`}
                     >
@@ -193,7 +189,7 @@ export default function CategorySelectorM({
 
                 {isLoading ? (
                   <li className="px-4 py-8 text-center text-sm text-gray-400">
-                    시/군/구를 불러오는 중...
+                    카테고리 불러오는 중...
                   </li>
                 ) : category2List.length > 0 ? (
                   category2List.map((item) => {
@@ -207,7 +203,7 @@ export default function CategorySelectorM({
                             onClick={() => handleCategory2Select(item.code)}
                             className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                               isSelected
-                                ? "bg-[#EC5B3F]/10 font-semibold text-[#EC5B3F]"
+                                ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
                                 : "text-gray-700 hover:bg-gray-50"
                             }`}
                           >
@@ -223,7 +219,7 @@ export default function CategorySelectorM({
                   })
                 ) : (
                   <li className="px-4 py-8 text-center text-sm text-gray-400">
-                    시/군/구 정보가 없습니다.
+                    카테고리 정보가 없습니다.
                   </li>
                 )}
               </ul>

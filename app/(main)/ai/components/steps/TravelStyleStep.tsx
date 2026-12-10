@@ -10,34 +10,34 @@ interface Props {
 
 const TRAVEL_STYLE = [
   {
-    title: "휴식과 힐링",
-    comment: "느긋하게 쉬어가는 여행",
-    image: "/images/travel/AI_STEP/healing.png",
+    title: "여유로운 힐링",
+    comment: "복잡한을 벗어나 느긋하게 쉬어가는 여행",
+    image: "/images/travel/AI_STEP/step-1.png",
   },
   {
-    title: "액티비티와 모험",
-    comment: "새로운 도전이 있는 여행",
-    image: "/images/travel/AI_STEP/activity.png",
+    title: "활기찬 액티비티",
+    comment: "몸을 움직이며 에너지를 채우는 여행",
+    image: "/images/travel/AI_STEP/step-2.png",
   },
   {
-    title: "자연과 풍경",
-    comment: "아름다운 장면을 만나는 여행",
-    image: "/images/travel/AI_STEP/nature.png",
+    title: "감성 무드 산책",
+    comment: "예쁜 풍경과 요즘 뜨는 공간을 즐기는 여행",
+    image: "/images/travel/AI_STEP/step-3.png",
   },
   {
-    title: "문화와 역사",
-    comment: "이야기와 시간을 걷는 여행",
-    image: "/images/travel/AI_STEP/culture.png",
+    title: "깊이 있는 로컬",
+    comment: "지역만의 분위기와 색다른 이야기를 만나는 여행",
+    image: "/images/travel/AI_STEP/step-4.png",
   },
   {
-    title: "맛집과 미식",
-    comment: "맛있는 기억을 쌓는 여행",
-    image: "/images/travel/AI_STEP/food.png",
+    title: "알찬 명소 탐방",
+    comment: "놓치면 아쉬운 대표 스팟을 콕 집어 즐기는 여행",
+    image: "/images/travel/AI_STEP/step-5.png",
   },
   {
-    title: "도시 여행",
-    comment: "도시의 리듬을 즐기는 여행",
-    image: "/images/travel/AI_STEP/city.png",
+    title: "자유로운 즉흥",
+    comment: "정해진 틀 없이 발길 닿는 대로 즐기는 여행",
+    image: "/images/travel/AI_STEP/step-6.png",
   },
 ];
 
@@ -75,11 +75,11 @@ export default function TravelStyleStep({ value, onChange }: Props) {
 
             <div className="absolute inset-0 bg-linear-to-t from-black/40 via-black/10 to-transparent" />
 
-            <span className="absolute flex flex-col justify-center items-start bottom-4 left-4">
-              <strong className="text-base font-bold text-white">
+            <span className="absolute flex flex-col justify-center items-start bottom-2 left-3">
+              <strong className="text-base font-medium text-white">
                 {item.title}
               </strong>
-              <small className="text-xs font-normal text-white/70">
+              <small className="hidden text-xs font-normal text-white/70 sm:block">
                 {item.comment}
               </small>
             </span>

@@ -112,7 +112,7 @@ export default function MobileMenu() {
 
                       <div className="flex flex-col">
                         <span
-                          className={`text-base font-extrabold ${
+                          className={`text-base font-medium ${
                             active ? "text-[#EC5B3F]" : "text-[#17211B]"
                           }`}
                         >
@@ -148,13 +148,11 @@ export default function MobileMenu() {
               className="group flex items-center justify-between rounded-3xl bg-[#17211B] p-5 text-white transition-colors hover:bg-[#EC5B3F]"
             >
               <div className="flex flex-col gap-1">
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#FEE5DC]">
+                <span className="inline-flex items-center gap-1 text-xs text-[#FEE5DC]">
                   <Sparkle className="h-3.5 w-3.5" />
                   AI 맞춤 추천
                 </span>
-                <p className="text-base font-extrabold">
-                  어디로 떠날지 고민이라면?
-                </p>
+                <p className="text-base">어디로 떠날지 고민이라면?</p>
               </div>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#17211B] transition-transform duration-200 group-hover:translate-x-0.5">
                 <ArrowRight className="h-4 w-4 stroke-[2.5]" />

@@ -19,7 +19,7 @@ export default function Footer() {
             </p>
             <Link
               href="/ai"
-              className="group mt-0.5 inline-flex items-center gap-2 rounded-full bg-[#EC5B3F] px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#d94d32]"
+              className="group mt-0.5 inline-flex items-center gap-2 rounded-full bg-[#EC5B3F] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#d94d32]"
             >
               <Sparkle className="h-3.5 w-3.5" />
               <span>AI 여행 추천 받기</span>
@@ -35,7 +35,7 @@ export default function Footer() {
             <p className="text-[11px] font-extrabold tracking-widest text-[#EC5B3F]">
               EXPLORE
             </p>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-neutral-700 sm:text-sm lg:flex-col lg:gap-1.5">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-neutral-700 sm:text-sm lg:flex-col lg:gap-1.5">
               <li>
                 <Link
                   href="/"
@@ -65,9 +65,11 @@ export default function Footer() {
 
           {/* 데이터 출처 및 유의사항 */}
           <div className="flex flex-col gap-1.5 rounded-xl border border-black/5 bg-white/75 px-3.5 py-3 text-xs leading-relaxed text-[#647069] lg:col-span-4">
-            <div className="flex items-center gap-1.5 font-bold text-[#17211B]">
+            <div className="flex items-center gap-1.5 font-semibold text-[#17211B]">
               <Info className="h-3.5 w-3.5 shrink-0 text-[#EC5B3F]" />
-              <span>여행 정보 안내 · 한국관광공사 TourAPI</span>
+              <span className="pt-0.5">
+                여행 정보 안내 · 한국관광공사 TourAPI
+              </span>
             </div>
             <p className="text-[11px] leading-snug text-[#647069]">
               연동 데이터는 기관 사정에 따라 운영시간·요금·휴무일이 달라질 수

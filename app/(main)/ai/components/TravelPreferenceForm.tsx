@@ -146,7 +146,7 @@ export default function AiPage() {
         return preference.atmospheres.length === 0;
 
       case 5:
-        return preference.preferredRegions.length === 0;
+        return false;
 
       case 6:
         return false;
@@ -170,7 +170,7 @@ export default function AiPage() {
 
   if (!isHydrated) {
     return (
-      <main className="flex flex-col justify-center gap-6 w-full py-16 px-6 max-w-7xl pb-32">
+      <main className="flex flex-col justify-center gap-6 w-full py-16 px-5 sm:px-8 max-w-6xl pb-32">
         <div className="h-6 w-48 animate-pulse rounded bg-muted" />
         <div className="h-64 w-full animate-pulse rounded-xl bg-muted" />
       </main>
@@ -182,11 +182,11 @@ export default function AiPage() {
   }
 
   return (
-    <main className="flex flex-col justify-center gap-10 w-full py-16 px-6 max-w-7xl pb-32">
+    <main className="flex flex-col justify-center gap-10 w-full py-16 px-5 sm:px-8 max-w-6xl pb-32">
       <PreferenceProgress currentStep={currentStep} />
 
       {error && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-5 sm:px-8 py-3 text-sm text-destructive">
           {error}
         </div>
       )}

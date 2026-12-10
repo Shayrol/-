@@ -34,7 +34,7 @@ export default function AiTravelFeatures() {
         {/* 상단 타이틀 영역 */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="flex flex-col gap-2.5">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FEE5DC]/70 px-3 py-1 text-xs font-extrabold text-[#EC5B3F]">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FEE5DC]/70 px-3 py-1 text-xs font-medium text-[#EC5B3F]">
               여담의 여행 추천
             </span>
             <h2 className="text-3xl font-black leading-[1.2] tracking-tight text-[#17211B] sm:text-4xl">
@@ -73,11 +73,11 @@ export default function AiTravelFeatures() {
 
                 {/* 카드 하단: 제목 + 핵심 요약 + 설명 */}
                 <div className="flex flex-col gap-2">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-xs font-bold text-[#EC5B3F]">
+                  <div className="flex flex-col gap-0.5 font-medium">
+                    <span className="text-xs text-[#EC5B3F]">
                       {feature.summary}
                     </span>
-                    <h3 className="text-xl font-extrabold tracking-tight text-[#17211B]">
+                    <h3 className="text-xl tracking-tight text-[#17211B]">
                       {feature.title}
                     </h3>
                   </div>

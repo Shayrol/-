@@ -67,8 +67,8 @@ export default function TravelCompanionStep({ value, onChange }: Props) {
                 />
               </span>
 
-              <span className="flex flex-col justify-center items-start gap-2">
-                <strong className="text-base font-bold text-[#54635A]">
+              <span className="flex flex-col justify-center items-start gap-1">
+                <strong className="text-base font-medium text-[#54635A]">
                   {item.title}
                 </strong>
                 <small className="hidden text-xs font-normal text-[#8A928D] sm:block">

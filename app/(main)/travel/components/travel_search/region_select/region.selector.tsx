@@ -39,7 +39,7 @@ export default function RegionSelector({
         <div className="flex flex-col border-r border-gray-200">
           <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-3">
             <div>
-              <p className="text-sm font-semibold text-gray-900">시/도</p>
+              <p className="text-sm text-gray-900">시/도</p>
 
               <p className="mt-0.5 text-xs text-gray-400">지역을 선택하세요</p>
             </div>
@@ -60,7 +60,7 @@ export default function RegionSelector({
                     disabled={isLoading}
                     className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                       isSelected
-                        ? "bg-[#EC5B3F]/10 font-semibold text-[#EC5B3F]"
+                        ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
                         : "text-gray-700 hover:bg-gray-50"
                     } disabled:cursor-not-allowed disabled:opacity-50`}
                   >
@@ -77,7 +77,7 @@ export default function RegionSelector({
         <div className="flex flex-col bg-white">
           <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-3">
             <div>
-              <p className="text-sm font-semibold text-gray-900">시/군/구</p>
+              <p className="text-sm text-gray-900">시/군/구</p>
 
               <p className="mt-0.5 text-xs text-gray-400">
                 {regionCode
@@ -87,7 +87,7 @@ export default function RegionSelector({
             </div>
 
             {regionCode && (
-              <span className="rounded-full bg-[#EC5B3F]/10 px-2 py-1 text-xs font-medium text-[#EC5B3F]">
+              <span className="rounded-full bg-[#EC5B3F]/10 px-2 py-1 text-xs text-[#EC5B3F]">
                 {currentRegionName}
               </span>
             )}
@@ -110,7 +110,7 @@ export default function RegionSelector({
                     }}
                     className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                       !sigunguCode
-                        ? "bg-[#EC5B3F]/10 font-semibold text-[#EC5B3F]"
+                        ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
                         : "text-gray-700 hover:bg-gray-50"
                     }`}
                   >
@@ -136,7 +136,7 @@ export default function RegionSelector({
                         }}
                         className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                           isSelected
-                            ? "bg-[#EC5B3F]/10 font-semibold text-[#EC5B3F]"
+                            ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
                             : "text-gray-700 hover:bg-gray-50"
                         }`}
                       >
