@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Astroid, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 // import RegionSelect from "./region_select/region.selector";
 
@@ -246,121 +246,131 @@ export default function TravelSearch() {
   }, [category1]);
 
   return (
-    <section className="w-full flex flex-col gap-3">
-      <div className="flex flex-col justify-center items-start gap-2 py-3 w-full h-fit sm:h-56">
-        <div className="flex items-center gap-2 text-[#EC5B3F]">
-          <Astroid className="w-4 h-4" />
-          <p className="text-sm font-bold">FIND YOUR PLACE</p>
-        </div>
-        <h2 className="text-[clamp(2.5rem,5vw,4.5rem)] font-extrabold leading-[1.2]">
-          오늘은 어디로 <br className="block sm:hidden" />
-          떠나볼까요?
-        </h2>
-      </div>
-      <div className="w-full flex justify-center items-center gap-2">
-        <RegionSelect
-          onRegionChange={onRegionChange}
-          onSigunguChange={setSigungu}
-          regionCode={region}
-          sigunguCode={sigungu}
-          isOpen={openType === "region"}
-          onOpenChange={() =>
-            setOpenType((prev) => (prev === "region" ? null : "region"))
-          }
-          setSigunguList={setSigunguList}
-          currentRegionName={currentRegionName}
-          currentSigunguName={currentSigunguName}
-          setIsLoading={setIsLoading}
-        />
-
-        <CategorySelect
-          onCategory1Change={onCategory1Change}
-          onCategory2Change={setCategory2}
-          category1={category1}
-          category2={category2}
-          isOpen={openType === "category"}
-          onOpenChange={() =>
-            setOpenType((prev) => (prev === "category" ? null : "category"))
-          }
-          setCategory2List={setCategory2List}
-          currentCategory1Name={currentCategory1Name}
-          currentCategory2Name={currentCategory2Name}
-          setIsLoading={setIsLoading}
-        />
-
-        <div className="flex md:hidden flex-col gap-3 w-full">
-          <RegionSelectorM
-            regionCode={region}
-            regionName={currentRegionName}
-            sigunguCode={sigungu}
-            sigunguName={currentSigunguName}
-            mobileStep={mobileRegionStep}
-            setMobileStep={setMobileRegionStep}
-            handleRegionSelect={handleRegionSelect}
-            isLoading={isLoading}
-            handleSigunguSelect={setSigungu}
-            sigunguList={sigunguList}
-          />
-          <CategorySelectorM
-            categoryCode1={category1}
-            categoryName1={currentCategory1Name}
-            categoryCode2={category2}
-            categoryName2={currentCategory2Name}
-            mobileStep={mobileCategoryStep}
-            setMobileStep={setMobileCategoryStep}
-            handleCategory1Select={handleCategory1Select}
-            isLoading={isLoading}
-            handleCategory2Select={setCategory2}
-            category2List={category2List}
-          />
-        </div>
+    <section className="flex w-full flex-col gap-6">
+      <div className="flex flex-col items-start gap-2 py-2 sm:py-4">
+        <h1 className="text-balance text-[clamp(1.875rem,4vw,3rem)] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--travel-ink)]">
+          오늘은 어디로 떠나볼까요?
+        </h1>
+        <p className="text-base text-[var(--travel-ink-muted)]">
+          지역과 카테고리, 키워드로 원하는 여행지를 찾아보세요.
+        </p>
       </div>
 
-      {openType &&
-        (openType === "region" ? (
-          <RegionSelector
-            handleRegionSelect={handleRegionSelect}
-            isLoading={isLoading}
-            onSigunguChange={setSigungu}
-            regionCode={region}
-            sigunguCode={sigungu}
-            sigunguList={sigunguList}
-            onOpenChange={() =>
-              setOpenType((prev) => (prev === "region" ? null : "region"))
-            }
-          />
-        ) : (
-          <CategorySelector
-            handleCategory1Select={handleCategory1Select}
-            isLoading={isLoading}
-            onCategory2Change={setCategory2}
-            category1={category1}
-            category2={category2}
-            category2List={category2List}
-            onOpenChange={() =>
-              setOpenType((prev) => (prev === "category" ? null : "category"))
-            }
-          />
-        ))}
+      <div className="flex w-full flex-col gap-3 rounded-[var(--travel-radius-panel)] border border-[var(--travel-rule)] bg-[var(--travel-paper-elevated)] p-4 sm:p-5">
+        <div className="grid w-full grid-cols-1 items-center gap-2.5 md:grid-cols-12">
+          <div className="hidden md:col-span-3 md:block">
+            <RegionSelect
+              onRegionChange={onRegionChange}
+              onSigunguChange={setSigungu}
+              regionCode={region}
+              sigunguCode={sigungu}
+              isOpen={openType === "region"}
+              onOpenChange={() =>
+                setOpenType((prev) => (prev === "region" ? null : "region"))
+              }
+              setSigunguList={setSigunguList}
+              currentRegionName={currentRegionName}
+              currentSigunguName={currentSigunguName}
+              setIsLoading={setIsLoading}
+            />
+          </div>
 
-      {/* 검색 창 */}
-      <input
-        type="text"
-        placeholder="검색어를 입력해 주세요."
-        value={keyword}
-        onChange={(e) => setKeyword(e.target.value)}
-        className="flex rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 h-10 text-sm"
-      />
+          <div className="hidden md:col-span-3 md:block">
+            <CategorySelect
+              onCategory1Change={onCategory1Change}
+              onCategory2Change={setCategory2}
+              category1={category1}
+              category2={category2}
+              isOpen={openType === "category"}
+              onOpenChange={() =>
+                setOpenType((prev) => (prev === "category" ? null : "category"))
+              }
+              setCategory2List={setCategory2List}
+              currentCategory1Name={currentCategory1Name}
+              currentCategory2Name={currentCategory2Name}
+              setIsLoading={setIsLoading}
+            />
+          </div>
 
-      {/* 검색 버튼 */}
-      <Button
-        type="button"
-        onClick={handleSearch}
-        className="h-11 w-full rounded-xl px-6 lg:w-auto lg:shrink-0 cursor-pointer"
-      >
-        <Search className="mr-2 h-4 w-4" />
-        검색
-      </Button>
+          <div className="flex w-full flex-col gap-2.5 md:hidden">
+            <RegionSelectorM
+              regionCode={region}
+              regionName={currentRegionName}
+              sigunguCode={sigungu}
+              sigunguName={currentSigunguName}
+              mobileStep={mobileRegionStep}
+              setMobileStep={setMobileRegionStep}
+              handleRegionSelect={handleRegionSelect}
+              isLoading={isLoading}
+              handleSigunguSelect={setSigungu}
+              sigunguList={sigunguList}
+            />
+            <CategorySelectorM
+              categoryCode1={category1}
+              categoryName1={currentCategory1Name}
+              categoryCode2={category2}
+              categoryName2={currentCategory2Name}
+              mobileStep={mobileCategoryStep}
+              setMobileStep={setMobileCategoryStep}
+              handleCategory1Select={handleCategory1Select}
+              isLoading={isLoading}
+              handleCategory2Select={setCategory2}
+              category2List={category2List}
+            />
+          </div>
+
+          {/* 검색 창 */}
+          <div className="md:col-span-4">
+            <input
+              type="text"
+              aria-label="여행지 검색어"
+              placeholder="검색어를 입력해 주세요."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              className="flex h-11 w-full rounded-lg border border-[var(--travel-rule-strong)] bg-[var(--travel-paper)] px-4 text-sm text-[var(--travel-ink)] placeholder:text-[var(--travel-ink-muted)] transition-colors focus:border-[var(--travel-accent)] focus:outline-none"
+            />
+          </div>
+
+          {/* 검색 버튼 */}
+          <div className="md:col-span-2">
+            <Button
+              type="button"
+              onClick={handleSearch}
+              className="h-11 w-full cursor-pointer rounded-lg bg-[var(--travel-accent)] px-5 text-sm font-medium text-[var(--travel-accent-ink)] transition-colors duration-150 hover:bg-[var(--travel-accent-hover)]"
+            >
+              <Search className="mr-2 h-4 w-4" aria-hidden="true" />
+              검색
+            </Button>
+          </div>
+        </div>
+
+        {openType &&
+          (openType === "region" ? (
+            <RegionSelector
+              handleRegionSelect={handleRegionSelect}
+              isLoading={isLoading}
+              onSigunguChange={setSigungu}
+              regionCode={region}
+              sigunguCode={sigungu}
+              sigunguList={sigunguList}
+              onOpenChange={() =>
+                setOpenType((prev) => (prev === "region" ? null : "region"))
+              }
+            />
+          ) : (
+            <CategorySelector
+              handleCategory1Select={handleCategory1Select}
+              isLoading={isLoading}
+              onCategory2Change={setCategory2}
+              category1={category1}
+              category2={category2}
+              category2List={category2List}
+              onOpenChange={() =>
+                setOpenType((prev) => (prev === "category" ? null : "category"))
+              }
+            />
+          ))}
+      </div>
     </section>
   );
 }

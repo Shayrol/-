@@ -31,13 +31,12 @@ export default function TravelOverview({ overview }: TravelOverviewProps) {
   }, [overview, isExpanded]);
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-[65ch]">
       <div className="relative">
         <p
           ref={textRef}
           className={`
-            text-sm leading-7 text-[#647069]
-            sm:text-base sm:leading-8 font-medium
+            text-base leading-[1.75] text-[var(--travel-ink-muted)] font-normal text-pretty
             ${!isExpanded ? "line-clamp-5" : ""}
           `}
         >
@@ -46,29 +45,30 @@ export default function TravelOverview({ overview }: TravelOverviewProps) {
 
         {/* 마지막 줄 페이드 효과 */}
         {isOverflow && !isExpanded && (
-          <div className="absolute bottom-0 left-0 w-full h-7 pointer-events-none bg-gradient-to-t from-[#F6F5F0] to-transparent" />
+          <div className="pointer-events-none absolute bottom-0 left-0 h-8 w-full bg-gradient-to-t from-[var(--travel-paper)] to-transparent" />
         )}
       </div>
 
       {/* 더보기 / 접기 */}
       {isOverflow && (
-        <div className="flex justify-end mt-2">
+        <div className="mt-3 flex justify-end">
           <button
             type="button"
+            aria-expanded={isExpanded}
             onClick={() => setIsExpanded((prev) => !prev)}
             className="
-              inline-flex items-center gap-1
-              text-sm font-medium text-[#EC5B3F]
-              hover:text-[#d94b32]
-              transition-colors duration-200
+              inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-full px-2
+              text-sm font-medium text-[var(--travel-accent)]
+              hover:text-[var(--travel-accent-hover)]
+              transition-colors duration-150
             "
           >
-            {isExpanded ? "접기" : "더 읽기"}
+            <span>{isExpanded ? "접기" : "더 읽기"}</span>
 
             {isExpanded ? (
-              <ChevronUp className="w-4 h-4" />
+              <ChevronUp className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <ChevronDown className="w-4 h-4" />
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         </div>

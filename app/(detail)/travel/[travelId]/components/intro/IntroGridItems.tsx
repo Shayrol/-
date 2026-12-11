@@ -16,92 +16,103 @@ interface Props {
   title?: string;
 }
 
+function formatIntroValue(value?: string | null) {
+  return value?.replace(/<br\s*\/?>/gi, "\n").trim() ?? "";
+}
+
+function getGridColsClass(count: number) {
+  if (count <= 1) return "grid-cols-1";
+  if (count === 2 || count === 4) return "grid-cols-1 sm:grid-cols-2";
+  return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+}
+
 export default function IntroInfoGrid({
   items = [],
   title = "이용 안내",
 }: Props) {
   if (items.length === 0) return null;
 
+  const normalizedItems = items.map((item) => {
+    const formattedValue = formatIntroValue(item.value);
+    const hasValue = Boolean(formattedValue && formattedValue !== "-");
+    return { ...item, formattedValue, hasValue };
+  });
+
+  const essentialItems = normalizedItems.filter(
+    (item) => item.isHighlight && item.hasValue,
+  );
+  const detailItems = normalizedItems.filter(
+    (item) => !(item.isHighlight && item.hasValue),
+  );
+
   return (
-    <section className="w-full space-y-5">
+    <div className="w-full space-y-8">
       {title && (
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="h-5 w-1 rounded-full bg-[#EC5B3F]"
-              aria-hidden="true"
-            />
-            <h3 className="text-lg font-medium tracking-tight text-[#17211B] sm:text-xl pt-0.5">
-              {title}
-            </h3>
-          </div>
-          <span className="rounded-full bg-[#F6F5F0] px-3 pt-1.5 pb-1 text-xs font-medium text-[#647069]">
-            총 {items.length}개 항목
-          </span>
+        <h2 className="text-[clamp(1.5rem,2.5vw,2.25rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--travel-ink)] text-balance">
+          {title}
+        </h2>
+      )}
+
+      {/* 방문 전 꼭 확인할 핵심 안내 (값이 있는 항목만 강조) */}
+      {essentialItems.length > 0 && (
+        <div className="rounded-[var(--travel-radius-panel)] border border-[var(--travel-accent)]/20 bg-[var(--travel-accent-tint)]/40 p-5 sm:p-7">
+          <dl
+            className={`grid ${getGridColsClass(essentialItems.length)} divide-y divide-[var(--travel-accent)]/15 sm:divide-y-0 sm:gap-x-8 sm:gap-y-6`}
+          >
+            {essentialItems.map((item) => (
+              <div
+                key={item.label}
+                className="space-y-1.5 pt-4 first:pt-0 sm:pt-0"
+              >
+                <dt className="flex items-center gap-2 text-sm font-medium text-[var(--travel-accent)]">
+                  <span className="shrink-0" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </dt>
+                <dd className="whitespace-pre-line break-words text-base font-medium leading-relaxed text-[var(--travel-ink)]">
+                  {item.formattedValue}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
 
-      <div className="grid w-full grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-        {items.map((item) => {
-          const formattedValue = item.value
-            ?.replace(/<br\s*\/?>/gi, "\n")
-            .trim();
-
-          return (
+      {/* 일반 이용 안내 항목 (헤어라인 기반 정의 목록) */}
+      {detailItems.length > 0 && (
+        <dl
+          className={`grid ${getGridColsClass(detailItems.length)} gap-x-8 gap-y-6`}
+        >
+          {detailItems.map((item) => (
             <div
               key={item.label}
-              className={`group relative flex w-full flex-col justify-start gap-4 rounded-3xl border p-5 transition-all duration-200 sm:p-6 ${
-                item.isHighlight
-                  ? "border-[#EC5B3F]/25 bg-[#FEE5DC]/40 shadow-2xs hover:border-[#EC5B3F]/45 hover:bg-[#FEE5DC]/60"
-                  : "border-black/5 bg-[#F6F5F0] hover:-translate-y-0.5 hover:border-black/10 hover:bg-white hover:shadow-sm"
-              }`}
+              className="space-y-1.5 border-t border-[var(--travel-rule)] pt-4"
             >
-              {/* 상단: 아이콘 + 라벨 + 강조 배지 */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${
-                      item.isHighlight
-                        ? "bg-[#EC5B3F] text-white shadow-xs shadow-[#EC5B3F]/25"
-                        : "bg-white text-[#EC5B3F] shadow-2xs"
-                    }`}
-                  >
-                    {item.icon}
-                  </div>
-                  <span
-                    className={`text-xs font-medium tracking-tight sm:text-sm ${
-                      item.isHighlight ? "text-[#EC5B3F]" : "text-[#647069]"
-                    }`}
-                  >
-                    {item.label}
-                  </span>
-                </div>
-
-                {item.isHighlight && (
-                  <span className="shrink-0 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-[#EC5B3F] shadow-2xs">
-                    필수 확인
-                  </span>
-                )}
-              </div>
-
-              {/* 하단: 안내 내용 */}
-              <p
-                className={`whitespace-pre-line wrap-break-word text-sm leading-relaxed sm:text-[15px] font-medium ${
-                  formattedValue
-                    ? item.isHighlight
-                      ? "text-[#17211B]"
-                      : "text-[#17211B]"
-                    : "text-[#647069]/60"
+              <dt className="flex items-center gap-2 text-sm font-medium text-[var(--travel-ink-muted)]">
+                <span
+                  className="shrink-0 text-[var(--travel-accent)]"
+                  aria-hidden="true"
+                >
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </dt>
+              <dd
+                className={`whitespace-pre-line break-words text-base leading-relaxed ${
+                  item.hasValue
+                    ? "font-medium text-[var(--travel-ink)]"
+                    : "font-normal text-[var(--travel-ink-muted)]"
                 }`}
               >
-                {formattedValue === "-"
-                  ? "제공된 정보가 없습니다."
-                  : formattedValue}
-              </p>
+                {item.hasValue
+                  ? item.formattedValue
+                  : "제공된 정보가 없습니다."}
+              </dd>
             </div>
-          );
-        })}
-      </div>
-    </section>
+          ))}
+        </dl>
+      )}
+    </div>
   );
 }

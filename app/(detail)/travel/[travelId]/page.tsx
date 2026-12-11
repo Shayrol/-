@@ -16,8 +16,8 @@ export default async function TravelDetailPage({
   const image_ = image.response.body.items.item;
 
   return (
-    <section className="w-full">
+    <div className="w-full">
       <TravelDetail common={common_} intro={intro_} image={image_} />
-    </section>
+    </div>
   );
 }

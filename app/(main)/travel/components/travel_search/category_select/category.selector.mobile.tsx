@@ -57,62 +57,73 @@ export default function CategorySelectorM({
         <Button
           type="button"
           variant="outline"
-          className="flex items-center justify-between w-full h-10 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 cursor-pointer"
+          className="flex h-11 w-full cursor-pointer items-center justify-between rounded-lg border border-[var(--travel-rule-strong)] bg-[var(--travel-paper)] px-4"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <Map className="h-4 w-4 shrink-0 text-[#EC5B3F]" />
+            <Map
+              className="h-4 w-4 shrink-0 text-[var(--travel-accent)]"
+              aria-hidden="true"
+            />
 
             <div className="flex min-w-0 items-center gap-1.5 text-sm">
               {categoryCode1 ? (
                 <>
-                  <span className="text-[#EC5B3F]">{categoryName1}</span>
+                  <span className="font-medium text-[var(--travel-accent)]">
+                    {categoryName1}
+                  </span>
 
-                  <span className="text-gray-300 font-bold">/</span>
+                  <span className="text-[var(--travel-rule-strong)]">/</span>
 
-                  <span className="truncate text-gray-600">
+                  <span className="truncate text-[var(--travel-ink)]">
                     {categoryCode2 ? categoryName2 : "전체"}
                   </span>
                 </>
               ) : (
-                <span className="text-gray-500">전체 카테고리</span>
+                <span className="text-[var(--travel-ink-muted)]">
+                  전체 카테고리
+                </span>
               )}
             </div>
           </div>
 
-          <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
+          <ChevronRight
+            className="h-4 w-4 shrink-0 text-[var(--travel-ink-muted)]"
+            aria-hidden="true"
+          />
         </Button>
       </DrawerTrigger>
 
       {/* Bottom Sheet */}
 
-      <DrawerContent>
+      <DrawerContent className="bg-[var(--travel-paper-elevated)]">
         <div className="mx-auto flex w-full flex-col">
-          <DrawerHeader className="border-b border-gray-100 px-4 pb-4">
+          <DrawerHeader className="border-b border-[var(--travel-rule)] px-4 pb-4">
             <div className="flex items-center gap-2">
               {mobileStep === "ct2" && (
                 <button
                   type="button"
                   onClick={() => setMobileStep("ct1")}
-                  className="-ml-1 rounded-md p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                  aria-label="카테고리 선택으로 돌아가기"
+                  className="-ml-1 rounded-md p-1.5 text-[var(--travel-ink-muted)] transition-colors hover:bg-[var(--travel-paper-well)] hover:text-[var(--travel-ink)]"
                 >
-                  <ArrowLeft className="h-5 w-5" />
+                  <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
               )}
 
-              <DrawerTitle className="text-base text-gray-900">
+              <DrawerTitle className="text-base font-bold text-[var(--travel-ink)]">
                 {mobileStep === "ct1" ? "카테고리 선택" : `${categoryName1}`}
               </DrawerTitle>
             </div>
 
-            {/* 현재 선택된 지역 */}
+            {/* 현재 선택된 카테고리 */}
 
             {categoryCode1 && (
-              <div className="mt-2 flex items-center gap-1.5 text-left text-xs text-gray-500">
-                <Map className="h-3.5 w-3.5" />
+              <div className="mt-2 flex items-center gap-1.5 text-left text-xs text-[var(--travel-ink-muted)]">
+                <Map className="h-3.5 w-3.5" aria-hidden="true" />
 
                 <span>
                   {categoryName1}
-                  {categoryCode2 && ` · ${categoryName2}`}
+                  {categoryCode2 && ` / ${categoryName2}`}
                 </span>
               </div>
             )}
@@ -136,16 +147,19 @@ export default function CategorySelectorM({
                       type="button"
                       onClick={() => handleCategory1Select(ct)}
                       disabled={isLoading}
-                      className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                         isSelected
-                          ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
-                          : "text-gray-700 hover:bg-gray-50"
+                          ? "bg-[var(--travel-accent-tint)]/60 font-medium text-[var(--travel-accent)]"
+                          : "text-[var(--travel-ink)] hover:bg-[var(--travel-paper-well)]"
                       } disabled:cursor-not-allowed disabled:opacity-50`}
                     >
                       <span>{ct.name}</span>
 
                       {isSelected && (
-                        <Check className="h-4 w-4 text-[#EC5B3F]" />
+                        <Check
+                          className="h-4 w-4 text-[var(--travel-accent)]"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   );
@@ -170,16 +184,19 @@ export default function CategorySelectorM({
                     <button
                       type="button"
                       onClick={() => handleCategory2Select("")}
-                      className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                         categoryCode2 === ""
-                          ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
-                          : "text-gray-700 hover:bg-gray-50"
+                          ? "bg-[var(--travel-accent-tint)]/60 font-medium text-[var(--travel-accent)]"
+                          : "text-[var(--travel-ink)] hover:bg-[var(--travel-paper-well)]"
                       }`}
                     >
                       <span>전체</span>
 
                       {categoryCode2 === "" && (
-                        <Check className="h-4 w-4 text-[#EC5B3F]" />
+                        <Check
+                          className="h-4 w-4 text-[var(--travel-accent)]"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </DrawerClose>
@@ -188,7 +205,7 @@ export default function CategorySelectorM({
                 {/* 로딩 */}
 
                 {isLoading ? (
-                  <li className="px-4 py-8 text-center text-sm text-gray-400">
+                  <li className="px-4 py-8 text-center text-sm text-[var(--travel-ink-muted)]">
                     카테고리 불러오는 중...
                   </li>
                 ) : category2List.length > 0 ? (
@@ -201,16 +218,19 @@ export default function CategorySelectorM({
                           <button
                             type="button"
                             onClick={() => handleCategory2Select(item.code)}
-                            className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
+                            className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                               isSelected
-                                ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
-                                : "text-gray-700 hover:bg-gray-50"
+                                ? "bg-[var(--travel-accent-tint)]/60 font-medium text-[var(--travel-accent)]"
+                                : "text-[var(--travel-ink)] hover:bg-[var(--travel-paper-well)]"
                             }`}
                           >
                             <span>{item.name}</span>
 
                             {isSelected && (
-                              <Check className="h-4 w-4 text-[#EC5B3F]" />
+                              <Check
+                                className="h-4 w-4 text-[var(--travel-accent)]"
+                                aria-hidden="true"
+                              />
                             )}
                           </button>
                         </DrawerClose>
@@ -218,7 +238,7 @@ export default function CategorySelectorM({
                     );
                   })
                 ) : (
-                  <li className="px-4 py-8 text-center text-sm text-gray-400">
+                  <li className="px-4 py-8 text-center text-sm text-[var(--travel-ink-muted)]">
                     카테고리 정보가 없습니다.
                   </li>
                 )}

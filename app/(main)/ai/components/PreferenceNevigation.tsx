@@ -18,19 +18,19 @@ export default function PreferenceNavigation({
   isNextDisabled,
 }: Props) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/5 bg-[#F6F5F0]/95 backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--travel-rule)] bg-[var(--travel-paper)]/90 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-[var(--travel-container)] items-center justify-between gap-4 px-[var(--travel-gutter)] py-4">
         <button
           type="button"
           onClick={onPrevious}
           disabled={currentStep === 1}
-          className={`flex items-center justify-center gap-2 rounded-xl border border-[#D8DAD4] bg-white px-5 py-3 text-xs font-medium text-[#647069] transition-colors hover:bg-neutral-50 sm:text-sm ${
+          className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--travel-rule-strong)] bg-[var(--travel-paper-elevated)] px-5 py-2.5 text-sm font-medium text-[var(--travel-ink)] transition-colors duration-150 hover:border-[var(--travel-accent)]/40 hover:text-[var(--travel-accent)] ${
             currentStep === 1
               ? "pointer-events-none opacity-0"
               : "cursor-pointer"
           }`}
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">이전</span>
         </button>
 
@@ -38,14 +38,14 @@ export default function PreferenceNavigation({
           type="button"
           onClick={currentStep === 6 ? handleRecommend : onNext}
           disabled={isNextDisabled}
-          className={`flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-medium text-white transition-colors max-sm:flex-1 ${
+          className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm font-medium transition-colors duration-150 max-sm:flex-1 ${
             isNextDisabled
-              ? "cursor-not-allowed bg-[#D8DAD4]"
-              : "cursor-pointer bg-[#EC5B3F] hover:bg-[#d94d32]"
+              ? "cursor-not-allowed bg-[var(--travel-paper-well)] text-[var(--travel-ink-muted)]"
+              : "cursor-pointer bg-[var(--travel-accent)] text-[var(--travel-accent-ink)] hover:bg-[var(--travel-accent-hover)]"
           }`}
         >
           <span>{currentStep === 6 ? "취향 분석하기" : "다음"}</span>
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>

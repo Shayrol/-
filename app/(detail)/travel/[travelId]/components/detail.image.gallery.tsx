@@ -39,19 +39,21 @@ export default function TravelImageGallery({
     [images],
   );
 
+  const totalCount = images?.length ? images.length : 1;
+
   return (
-    <section className="flex flex-col justify-center items-center w-full">
+    <div className="flex w-full flex-col">
       <Swiper
         modules={[A11y]}
         slidesPerView={1}
-        loop={true}
+        loop={(images?.length ?? 0) > 1}
         onSwiper={(swiper) => {
           swiperRef.current = swiper;
         }}
         onSlideChange={(swiper) => {
           setActiveIndex(swiper.realIndex);
         }}
-        className="w-full max-w-5xl aspect-4/3 sm:aspect-video rounded-2xl overflow-hidden"
+        className="aspect-[16/10] w-full max-h-[540px] overflow-hidden rounded-[var(--travel-radius-panel)] bg-[var(--travel-paper-well)] sm:aspect-video"
       >
         {images && images.length > 0 ? (
           images.map((image, index) => (
@@ -59,7 +61,7 @@ export default function TravelImageGallery({
               <button
                 type="button"
                 onClick={() => setLightboxIndex(index)}
-                className="relative w-full h-full cursor-zoom-in"
+                className="relative h-full w-full cursor-zoom-in"
                 aria-label={`${index + 1}번째 이미지 크게 보기`}
               >
                 <Image
@@ -67,7 +69,7 @@ export default function TravelImageGallery({
                   alt={image.imgname || "관광지 이미지"}
                   fill
                   priority={index === 0}
-                  sizes="(max-width: 768px) 100vw, 1200px"
+                  sizes="(max-width: 768px) 100vw, 1152px"
                   className="object-cover"
                 />
               </button>
@@ -79,7 +81,8 @@ export default function TravelImageGallery({
               src="/images/travel/not-image.png"
               alt="여행지 이미지 없음"
               fill
-              sizes="(max-width: 768px) 100vw, 1200px"
+              priority
+              sizes="(max-width: 768px) 100vw, 1152px"
               className="object-cover"
             />
           </SwiperSlide>
@@ -87,37 +90,37 @@ export default function TravelImageGallery({
       </Swiper>
 
       {/* 하단 컨트롤 */}
-      <div className="flex justify-between items-center mt-4 w-full max-w-5xl">
+      <div className="mt-4 flex w-full items-center justify-between">
         {/* 좌우 버튼 */}
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => swiperRef.current?.slidePrev()}
-            // disabled={activeIndex === 0}
-            className="flex justify-center items-center w-10 h-10 rounded-full border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 hover:text-[#EC5B3F] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            disabled={(images?.length ?? 0) <= 1}
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--travel-rule)] bg-[var(--travel-paper-elevated)] text-[var(--travel-ink)] transition-colors duration-150 hover:border-[var(--travel-rule-strong)] hover:text-[var(--travel-accent)] disabled:cursor-not-allowed disabled:opacity-40"
             aria-label="이전 이미지"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => swiperRef.current?.slideNext()}
-            // disabled={activeIndex === images.length - 1}
-            className="flex justify-center items-center w-10 h-10 rounded-full border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 hover:text-[#EC5B3F] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            disabled={(images?.length ?? 0) <= 1}
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--travel-rule)] bg-[var(--travel-paper-elevated)] text-[var(--travel-ink)] transition-colors duration-150 hover:border-[var(--travel-rule-strong)] hover:text-[var(--travel-accent)] disabled:cursor-not-allowed disabled:opacity-40"
             aria-label="다음 이미지"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* 페이지 숫자 */}
-        <div className="text-sm font-medium text-gray-500 tabular-nums">
-          <span className="text-[#EC5B3F] font-bold">
+        <div className="text-sm font-medium tabular-nums text-[var(--travel-ink-muted)]">
+          <span className="font-bold text-[var(--travel-accent)]">
             {String(activeIndex + 1).padStart(2, "0")}
           </span>
           {" / "}
-          {String(images?.length ?? 1).padStart(2, "0")}
+          {String(totalCount).padStart(2, "0")}
         </div>
       </div>
 
@@ -142,6 +145,6 @@ export default function TravelImageGallery({
           "Exit Fullscreen": "전체 화면 종료",
         }}
       />
-    </section>
+    </div>
   );
 }

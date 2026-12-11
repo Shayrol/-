@@ -29,18 +29,17 @@ export default function TravelRegionStep({ value, onChange }: Props) {
   };
 
   return (
-    <section className="flex flex-col justify-center items-center  gap-10 w-full">
-      <div className="flex flex-col justify-center items-center gap-3">
-        <span className="text-xs font-bold text-[#EC5B3F]">STEP 05</span>
-        <h1 className="text-2xl font-normal text-[#17211B]">
+    <section className="flex w-full flex-col items-center justify-center gap-10">
+      <div className="flex flex-col items-center justify-center gap-2.5 text-center">
+        <h1 className="text-balance text-[clamp(1.5rem,3vw,2.25rem)] font-bold tracking-[-0.02em] text-[var(--travel-ink)]">
           어디로 떠나고 싶나요?
         </h1>
-        <p className="text-sm font-normal text-[#647069]">
+        <p className="text-base text-[var(--travel-ink-muted)]">
           관심 있는 지역을 선택해 주세요. 여러 곳도 좋아요.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 w-full gap-3">
+      <div className="grid w-full grid-cols-2 gap-3.5 lg:grid-cols-5">
         {TRAVEL_REGION_CODES.map((item) => {
           const isAll = item.code === "00";
 
@@ -51,73 +50,68 @@ export default function TravelRegionStep({ value, onChange }: Props) {
           return (
             <button
               key={item.code}
+              type="button"
               onClick={() => handleSelect(item)}
-              className={`
-                group relative flex items-center gap-3 px-4 w-full border rounded-xl
-                overflow-hidden cursor-pointer transition-all
-                ${
-                  isSelected
-                    ? "border-[#EC5B3F] ring-2 ring-[#EC5B3F] bg-[#FFF9F6]"
-                    : "border-[#DEDFD8] bg-white"
-                }
-                ${isAll ? "col-span-full justify-between h-24" : "justify-center h-18"}
-              `}
+              aria-pressed={isSelected}
+              className={`group relative flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-[var(--travel-radius-panel)] border px-4 transition-colors duration-150 ${
+                isSelected
+                  ? "border-[var(--travel-accent)] bg-[var(--travel-accent-tint)]/45 ring-2 ring-[var(--travel-accent)]"
+                  : "border-[var(--travel-rule)] bg-[var(--travel-paper-elevated)] hover:border-[var(--travel-rule-strong)]"
+              } ${isAll ? "col-span-full h-24 justify-between" : "h-16 justify-center"}`}
             >
               {isAll ? (
                 <>
-                  <div className="flex justify-center items-start gap-3">
+                  <div className="flex items-center gap-3.5">
                     <span
-                      className={`
-                        flex justify-center items-center p-3 rounded-full
-                        ${isSelected ? "bg-[#FEE5DC]" : "bg-[#EEF0EB]"}
-                        
-                      `}
+                      className={`flex items-center justify-center rounded-full p-3 transition-colors duration-150 ${
+                        isSelected
+                          ? "bg-[var(--travel-accent-tint)] text-[var(--travel-accent)]"
+                          : "bg-[var(--travel-paper-well)] text-[var(--travel-ink-muted)]"
+                      }`}
                     >
-                      <Map
-                        className={`w-8 h-8 ${isSelected ? "text-[#EC5B3F]" : "text-[#54635A]"}`}
-                      />
+                      <Map className="h-7 w-7" aria-hidden="true" />
                     </span>
-                    <div className="flex flex-col justify-center items-start gap-2">
-                      <strong className="text-base font-medium text-[#17211B]">
+                    <div className="flex flex-col items-start justify-center gap-1 text-left">
+                      <strong className="text-base font-medium text-[var(--travel-ink)]">
                         지역 상관없음
                       </strong>
-                      <small className="text-xs font-normal text-[#89918C]">
+                      <small className="text-xs font-normal text-[var(--travel-ink-muted)]">
                         어디든 새로운 곳이라면 좋아요.
                       </small>
                     </div>
                   </div>
                   <span
-                    className={`
-                      flex justify-center items-center
-                      w-6 h-6 rounded-full border transition-all duration-300
-                      ${isSelected ? "border-[#EC5B3F] bg-[#EC5B3F]" : "border-[#C7CBC5]"}
-                    `}
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors duration-150 ${
+                      isSelected
+                        ? "border-[var(--travel-accent)] bg-[var(--travel-accent)] text-[var(--travel-accent-ink)]"
+                        : "border-[var(--travel-rule-strong)] text-transparent"
+                    }`}
                   >
                     <Check
-                      className={`
-                        w-4 h-4 text-white transition-all duration-300
-                        ${isSelected ? "scale-100 opacity-100" : "scale-50 opacity-0"}
-                    `}
+                      className={`h-4 w-4 transition-opacity duration-150 ${
+                        isSelected ? "opacity-100" : "opacity-0"
+                      }`}
+                      aria-hidden="true"
                     />
                   </span>
                 </>
               ) : (
                 <>
-                  <strong className="text-sm font-medium text-[#54635A] sm:text-base">
+                  <strong className="text-sm font-medium text-[var(--travel-ink)] sm:text-base">
                     {item.name}
                   </strong>
                   <span
-                    className={`
-                      absolute top-3 right-3 flex justify-center items-center
-                      w-6 h-6 rounded-full border transition-all duration-300
-                      ${isSelected ? "border-[#EC5B3F] bg-[#EC5B3F]" : "border-[#C7CBC5]"}
-                    `}
+                    className={`absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full border transition-colors duration-150 ${
+                      isSelected
+                        ? "border-[var(--travel-accent)] bg-[var(--travel-accent)] text-[var(--travel-accent-ink)]"
+                        : "border-[var(--travel-rule-strong)] text-transparent"
+                    }`}
                   >
                     <Check
-                      className={`
-                        w-4 h-4 text-white transition-all duration-300
-                        ${isSelected ? "scale-100 opacity-100" : "scale-50 opacity-0"}
-                      `}
+                      className={`h-3.5 w-3.5 transition-opacity duration-150 ${
+                        isSelected ? "opacity-100" : "opacity-0"
+                      }`}
+                      aria-hidden="true"
                     />
                   </span>
                 </>

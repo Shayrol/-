@@ -32,19 +32,24 @@ export default function RegionSelector({
     "전체 지역";
 
   return (
-    <div className="mb-3 w-full hidden md:block">
+    <div className="hidden w-full md:block">
       {/* 지역 선택 영역 */}
 
-      <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-col border-r border-gray-200">
-          <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-3">
+      <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-[var(--travel-rule)] bg-[var(--travel-paper)]">
+        <div className="flex flex-col border-r border-[var(--travel-rule)]">
+          <div className="flex items-center justify-between border-b border-[var(--travel-rule)] bg-[var(--travel-paper-well)] px-4 py-3">
             <div>
-              <p className="text-sm text-gray-900">시/도</p>
+              <p className="text-sm font-medium text-[var(--travel-ink)]">시/도</p>
 
-              <p className="mt-0.5 text-xs text-gray-400">지역을 선택하세요</p>
+              <p className="mt-0.5 text-xs text-[var(--travel-ink-muted)]">
+                지역을 선택하세요
+              </p>
             </div>
 
-            <ChevronDown className="h-4 w-4 text-gray-400" />
+            <ChevronDown
+              className="h-4 w-4 text-[var(--travel-ink-muted)]"
+              aria-hidden="true"
+            />
           </div>
 
           <ul className="max-h-72 space-y-0.5 overflow-y-auto p-2">
@@ -58,15 +63,20 @@ export default function RegionSelector({
                     type="button"
                     onClick={() => handleRegionSelect(region)}
                     disabled={isLoading}
-                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                       isSelected
-                        ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
-                        : "text-gray-700 hover:bg-gray-50"
+                        ? "bg-[var(--travel-accent-tint)]/60 font-medium text-[var(--travel-accent)]"
+                        : "text-[var(--travel-ink)] hover:bg-[var(--travel-paper-well)]"
                     } disabled:cursor-not-allowed disabled:opacity-50`}
                   >
                     <span>{region.name}</span>
 
-                    {isSelected && <Check className="h-4 w-4 text-[#EC5B3F]" />}
+                    {isSelected && (
+                      <Check
+                        className="h-4 w-4 text-[var(--travel-accent)]"
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
                 </li>
               );
@@ -74,12 +84,14 @@ export default function RegionSelector({
           </ul>
         </div>
 
-        <div className="flex flex-col bg-white">
-          <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-3">
+        <div className="flex flex-col bg-[var(--travel-paper)]">
+          <div className="flex items-center justify-between border-b border-[var(--travel-rule)] bg-[var(--travel-paper-well)] px-4 py-3">
             <div>
-              <p className="text-sm text-gray-900">시/군/구</p>
+              <p className="text-sm font-medium text-[var(--travel-ink)]">
+                시/군/구
+              </p>
 
-              <p className="mt-0.5 text-xs text-gray-400">
+              <p className="mt-0.5 text-xs text-[var(--travel-ink-muted)]">
                 {regionCode
                   ? `${currentRegionName}의 지역`
                   : "시/도를 먼저 선택하세요"}
@@ -87,7 +99,7 @@ export default function RegionSelector({
             </div>
 
             {regionCode && (
-              <span className="rounded-full bg-[#EC5B3F]/10 px-2 py-1 text-xs text-[#EC5B3F]">
+              <span className="rounded-full bg-[var(--travel-accent-tint)]/70 px-2.5 py-0.5 text-xs font-medium text-[var(--travel-accent)]">
                 {currentRegionName}
               </span>
             )}
@@ -95,7 +107,7 @@ export default function RegionSelector({
 
           <ul className="max-h-72 space-y-0.5 overflow-y-auto p-2">
             {isLoading ? (
-              <li className="flex min-h-48 items-center justify-center px-3 text-sm text-gray-400">
+              <li className="flex min-h-48 items-center justify-center px-3 text-sm text-[var(--travel-ink-muted)]">
                 시/군/구를 불러오는 중...
               </li>
             ) : sigunguList.length > 0 ? (
@@ -108,16 +120,19 @@ export default function RegionSelector({
                       onSigunguChange("");
                       onOpenChange();
                     }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                       !sigunguCode
-                        ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
-                        : "text-gray-700 hover:bg-gray-50"
+                        ? "bg-[var(--travel-accent-tint)]/60 font-medium text-[var(--travel-accent)]"
+                        : "text-[var(--travel-ink)] hover:bg-[var(--travel-paper-well)]"
                     }`}
                   >
                     <span>전체</span>
 
                     {!sigunguCode && (
-                      <Check className="h-4 w-4 text-[#EC5B3F]" />
+                      <Check
+                        className="h-4 w-4 text-[var(--travel-accent)]"
+                        aria-hidden="true"
+                      />
                     )}
                   </button>
                 </li>
@@ -134,16 +149,19 @@ export default function RegionSelector({
                           onSigunguChange(item.code);
                           onOpenChange();
                         }}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                           isSelected
-                            ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
-                            : "text-gray-700 hover:bg-gray-50"
+                            ? "bg-[var(--travel-accent-tint)]/60 font-medium text-[var(--travel-accent)]"
+                            : "text-[var(--travel-ink)] hover:bg-[var(--travel-paper-well)]"
                         }`}
                       >
                         <span>{item.name}</span>
 
                         {isSelected && (
-                          <Check className="h-4 w-4 text-[#EC5B3F]" />
+                          <Check
+                            className="h-4 w-4 text-[var(--travel-accent)]"
+                            aria-hidden="true"
+                          />
                         )}
                       </button>
                     </li>
@@ -151,7 +169,7 @@ export default function RegionSelector({
                 })}
               </>
             ) : (
-              <li className="flex min-h-48 items-center justify-center px-3 text-center text-sm text-gray-400">
+              <li className="flex min-h-48 items-center justify-center px-3 text-center text-sm text-[var(--travel-ink-muted)]">
                 시/도를 먼저 선택하면
                 <br />
                 시/군/구를 선택할 수 있습니다.

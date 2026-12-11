@@ -43,70 +43,68 @@ const TRAVEL_STYLE = [
 
 export default function TravelStyleStep({ value, onChange }: Props) {
   return (
-    <section className="flex flex-col justify-center items-center  gap-10 w-full">
-      <div className="flex flex-col justify-center items-center gap-3">
-        <span className="text-xs font-bold text-[#EC5B3F]">STEP 01</span>
-        <h1 className="text-2xl font-normal text-[#17211B]">
+    <section className="flex w-full flex-col items-center justify-center gap-10">
+      <div className="flex flex-col items-center justify-center gap-2.5 text-center">
+        <h1 className="text-balance text-[clamp(1.5rem,3vw,2.25rem)] font-bold tracking-[-0.02em] text-[var(--travel-ink)]">
           어떤 여행을 가장 좋아하세요?
         </h1>
-        <p className="text-sm font-normal text-[#647069]">
+        <p className="text-base text-[var(--travel-ink-muted)]">
           평소 마음이 가는 여행 스타일 하나를 골라주세요.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 w-full gap-3">
-        {TRAVEL_STYLE.map((item) => (
-          <button
-            key={item.title}
-            onClick={() => onChange(item.title)}
-            className={`group relative flex border rounded-xl overflow-hidden aspect-12/8 cursor-pointer ${
-              value === item.title
-                ? "border-[#EC5B3F] ring-2 ring-[#EC5B3F]"
-                : "border-transparent"
-            }`}
-          >
-            <Image
-              src={item.image}
-              alt={item.title}
-              fill
-              sizes="(max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-            />
+      <div className="grid w-full grid-cols-2 gap-3.5 lg:grid-cols-3">
+        {TRAVEL_STYLE.map((item) => {
+          const isSelected = value === item.title;
 
-            <div className="absolute inset-0 bg-linear-to-t from-black/40 via-black/10 to-transparent" />
-
-            <span className="absolute flex flex-col justify-center items-start bottom-2 left-3">
-              <strong className="text-base font-medium text-white">
-                {item.title}
-              </strong>
-              <small className="hidden text-xs font-normal text-white/70 sm:block">
-                {item.comment}
-              </small>
-            </span>
-
-            <span
-              className={`
-                absolute top-3 right-3 z-10
-                flex justify-center items-center
-                w-6 h-6 rounded-full border
-                transition-all duration-300
-                ${
-                  value === item.title
-                    ? "border-[#EC5B3F] bg-[#EC5B3F]"
-                    : "border-white/80 bg-black/20"
-                }
-              `}
+          return (
+            <button
+              key={item.title}
+              type="button"
+              onClick={() => onChange(item.title)}
+              aria-pressed={isSelected}
+              className={`group relative flex aspect-12/8 cursor-pointer overflow-hidden rounded-[var(--travel-radius-panel)] border bg-[var(--travel-paper-well)] transition-colors duration-150 ${
+                isSelected
+                  ? "border-[var(--travel-accent)] ring-2 ring-[var(--travel-accent)]"
+                  : "border-[var(--travel-rule)] hover:border-[var(--travel-rule-strong)]"
+              }`}
             >
-              <Check
-                className={`
-                  w-4 h-4 text-white
-                  transition-all duration-300
-                  ${value === item.title ? "scale-100 opacity-100" : "scale-50 opacity-0"}
-                `}
+              <Image
+                src={item.image}
+                alt={item.title}
+                fill
+                sizes="(max-width: 1024px) 50vw, 33vw"
+                className="object-cover"
               />
-            </span>
-          </button>
-        ))}
+
+              <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+
+              <span className="absolute bottom-3 left-3.5 right-3.5 flex flex-col items-start text-left">
+                <strong className="text-base font-bold text-white">
+                  {item.title}
+                </strong>
+                <small className="hidden text-xs font-normal text-white/80 sm:block">
+                  {item.comment}
+                </small>
+              </span>
+
+              <span
+                className={`absolute top-3 right-3 z-10 flex h-6 w-6 items-center justify-center rounded-full border transition-colors duration-150 ${
+                  isSelected
+                    ? "border-[var(--travel-accent)] bg-[var(--travel-accent)] text-[var(--travel-accent-ink)]"
+                    : "border-white/80 bg-black/25 text-white"
+                }`}
+              >
+                <Check
+                  className={`h-4 w-4 transition-opacity duration-150 ${
+                    isSelected ? "opacity-100" : "opacity-0"
+                  }`}
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );

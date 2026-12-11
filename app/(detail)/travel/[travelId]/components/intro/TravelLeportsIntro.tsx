@@ -31,9 +31,5 @@ export default function TravelLeportsIntro({ intro }: Props) {
     },
   ];
 
-  return (
-    <section className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-      <IntroInfoGrid items={items} />
-    </section>
-  );
+  return <IntroInfoGrid items={items} />;
 }

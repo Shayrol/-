@@ -62,49 +62,58 @@ export default function RegionSelectorM({
         <Button
           type="button"
           variant="outline"
-          className="flex items-center justify-between w-full h-10 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 cursor-pointer"
+          className="flex h-11 w-full cursor-pointer items-center justify-between rounded-lg border border-[var(--travel-rule-strong)] bg-[var(--travel-paper)] px-4"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-[#EC5B3F]" />
+            <MapPin
+              className="h-4 w-4 shrink-0 text-[var(--travel-accent)]"
+              aria-hidden="true"
+            />
 
             <div className="flex min-w-0 items-center gap-1.5 text-sm">
               {regionCode ? (
                 <>
-                  <span className="text-[#EC5B3F]">{regionName}</span>
+                  <span className="font-medium text-[var(--travel-accent)]">
+                    {regionName}
+                  </span>
 
-                  <span className="text-gray-300">/</span>
+                  <span className="text-[var(--travel-rule-strong)]">/</span>
 
-                  <span className="truncate text-gray-600">
+                  <span className="truncate text-[var(--travel-ink)]">
                     {sigunguCode ? sigunguName : "전체"}
                   </span>
                 </>
               ) : (
-                <span className="text-gray-500">전체 지역</span>
+                <span className="text-[var(--travel-ink-muted)]">전체 지역</span>
               )}
             </div>
           </div>
 
-          <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
+          <ChevronRight
+            className="h-4 w-4 shrink-0 text-[var(--travel-ink-muted)]"
+            aria-hidden="true"
+          />
         </Button>
       </DrawerTrigger>
 
       {/* Bottom Sheet */}
 
-      <DrawerContent>
+      <DrawerContent className="bg-[var(--travel-paper-elevated)]">
         <div className="mx-auto flex w-full flex-col">
-          <DrawerHeader className="border-b border-gray-100 px-4 pb-4">
+          <DrawerHeader className="border-b border-[var(--travel-rule)] px-4 pb-4">
             <div className="flex items-center gap-2">
               {mobileStep === "sigungu" && (
                 <button
                   type="button"
                   onClick={() => setMobileStep("sido")}
-                  className="-ml-1 rounded-md p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                  aria-label="시/도 선택으로 돌아가기"
+                  className="-ml-1 rounded-md p-1.5 text-[var(--travel-ink-muted)] transition-colors hover:bg-[var(--travel-paper-well)] hover:text-[var(--travel-ink)]"
                 >
-                  <ArrowLeft className="h-5 w-5" />
+                  <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
               )}
 
-              <DrawerTitle className="text-base text-gray-900">
+              <DrawerTitle className="text-base font-bold text-[var(--travel-ink)]">
                 {mobileStep === "sido"
                   ? "시/도 선택"
                   : `${regionName} 시/군/구 선택`}
@@ -114,12 +123,12 @@ export default function RegionSelectorM({
             {/* 현재 선택된 지역 */}
 
             {regionCode && (
-              <div className="mt-2 flex items-center gap-1.5 text-left text-xs text-gray-500">
-                <MapPin className="h-3.5 w-3.5" />
+              <div className="mt-2 flex items-center gap-1.5 text-left text-xs text-[var(--travel-ink-muted)]">
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
 
                 <span>
                   {regionName}
-                  {sigunguCode && ` · ${sigunguName}`}
+                  {sigunguCode && ` / ${sigunguName}`}
                 </span>
               </div>
             )}
@@ -143,16 +152,19 @@ export default function RegionSelectorM({
                       type="button"
                       onClick={() => handleRegionSelect(region)}
                       disabled={isLoading}
-                      className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                         isSelected
-                          ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
-                          : "text-gray-700 hover:bg-gray-50"
+                          ? "bg-[var(--travel-accent-tint)]/60 font-medium text-[var(--travel-accent)]"
+                          : "text-[var(--travel-ink)] hover:bg-[var(--travel-paper-well)]"
                       } disabled:cursor-not-allowed disabled:opacity-50`}
                     >
                       <span>{region.name}</span>
 
                       {isSelected && (
-                        <Check className="h-4 w-4 text-[#EC5B3F]" />
+                        <Check
+                          className="h-4 w-4 text-[var(--travel-accent)]"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   );
@@ -177,16 +189,19 @@ export default function RegionSelectorM({
                     <button
                       type="button"
                       onClick={() => handleSigunguSelect("")}
-                      className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                         sigunguCode === ""
-                          ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
-                          : "text-gray-700 hover:bg-gray-50"
+                          ? "bg-[var(--travel-accent-tint)]/60 font-medium text-[var(--travel-accent)]"
+                          : "text-[var(--travel-ink)] hover:bg-[var(--travel-paper-well)]"
                       }`}
                     >
                       <span>전체</span>
 
                       {sigunguCode === "" && (
-                        <Check className="h-4 w-4 text-[#EC5B3F]" />
+                        <Check
+                          className="h-4 w-4 text-[var(--travel-accent)]"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </DrawerClose>
@@ -195,7 +210,7 @@ export default function RegionSelectorM({
                 {/* 로딩 */}
 
                 {isLoading ? (
-                  <li className="px-4 py-8 text-center text-sm text-gray-400">
+                  <li className="px-4 py-8 text-center text-sm text-[var(--travel-ink-muted)]">
                     시/군/구를 불러오는 중...
                   </li>
                 ) : sigunguList.length > 0 ? (
@@ -208,16 +223,19 @@ export default function RegionSelectorM({
                           <button
                             type="button"
                             onClick={() => handleSigunguSelect(item.code)}
-                            className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
+                            className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm transition-colors ${
                               isSelected
-                                ? "bg-[#EC5B3F]/10 text-[#EC5B3F]"
-                                : "text-gray-700 hover:bg-gray-50"
+                                ? "bg-[var(--travel-accent-tint)]/60 font-medium text-[var(--travel-accent)]"
+                                : "text-[var(--travel-ink)] hover:bg-[var(--travel-paper-well)]"
                             }`}
                           >
                             <span>{item.name}</span>
 
                             {isSelected && (
-                              <Check className="h-4 w-4 text-[#EC5B3F]" />
+                              <Check
+                                className="h-4 w-4 text-[var(--travel-accent)]"
+                                aria-hidden="true"
+                              />
                             )}
                           </button>
                         </DrawerClose>
@@ -225,7 +243,7 @@ export default function RegionSelectorM({
                     );
                   })
                 ) : (
-                  <li className="px-4 py-8 text-center text-sm text-gray-400">
+                  <li className="px-4 py-8 text-center text-sm text-[var(--travel-ink-muted)]">
                     시/군/구 정보가 없습니다.
                   </li>
                 )}

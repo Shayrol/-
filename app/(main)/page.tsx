@@ -4,10 +4,10 @@ import PopularTravel from "./components/popular-travel";
 
 export default function Home() {
   return (
-    <main className="flex flex-col items-center w-full">
+    <div className="flex w-full flex-col items-center">
       <AiTravelHero />
       <AiTravelFeatures />
       <PopularTravel />
-    </main>
+    </div>
   );
 }

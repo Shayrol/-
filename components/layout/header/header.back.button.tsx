@@ -3,6 +3,7 @@
 import { CommonInfoResponse } from "@/app/service/travel/travel_detail/detail.types";
 import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
+import ThemeToggle from "../theme/theme-toggle";
 
 export default function HeaderBackButton({
   data,
@@ -14,14 +15,20 @@ export default function HeaderBackButton({
   const travel = data.response.body.items.item[0];
 
   return (
-    <header className="sticky flex justify-center items-center top-0 z-50 w-full border-b border-black/5 bg-[#F6F5F0]/85 backdrop-blur-md">
-      <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center px-5 sm:h-20 sm:px-8">
-        <button onClick={() => router.back()} className="cursor-pointer">
-          <ChevronLeft className="w-6 h-6" />
+    <header className="sticky top-0 z-50 flex w-full items-center justify-center border-b border-[var(--travel-rule)] bg-[var(--travel-paper)]/90 backdrop-blur-md">
+      <div className="relative mx-auto flex h-14 w-full max-w-[var(--travel-container)] items-center justify-between px-[var(--travel-gutter)] sm:h-16">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          aria-label="이전 페이지로 돌아가기"
+          className="inline-flex h-11 w-11 -ml-2 cursor-pointer items-center justify-center rounded-full text-[var(--travel-ink)] transition-colors duration-150 hover:bg-[var(--travel-paper-well)] hover:text-[var(--travel-accent)]"
+        >
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <h2 className="absolute left-1/2 max-w-[70%] -translate-x-1/2 truncate text-lg font-medium">
-          {travel.title}
-        </h2>
+        <p className="pointer-events-none absolute left-1/2 max-w-[60%] -translate-x-1/2 truncate text-base font-medium text-[var(--travel-ink)] sm:text-lg">
+          {travel?.title}
+        </p>
+        <ThemeToggle />
       </div>
     </header>
   );

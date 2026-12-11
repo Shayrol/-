@@ -9,19 +9,19 @@ export default function PreferenceProgress({ currentStep }: Props) {
   const progress = (currentStep / 6) * 100;
 
   return (
-    <div className="flex flex-col gap-2 w-full">
+    <div className="flex w-full flex-col gap-2">
       <div className="flex justify-between text-sm">
-        <span className="text-sm font-medium text-[#647069]">
+        <span className="text-sm font-medium text-[var(--travel-ink-muted)]">
           나의 여행 취향 알아보기
         </span>
-        <span className="text-sm font-medium text-[#647069]">
+        <span className="text-sm font-medium tabular-nums text-[var(--travel-ink-muted)]">
           {currentStep} / 6
         </span>
       </div>
 
-      <div className="w-full h-2 rounded-full bg-[#E8E6DF] overflow-hidden">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--travel-paper-well)]">
         <div
-          className="h-full rounded-full bg-[#EC5B3F] transition-all duration-300"
+          className="h-full rounded-full bg-[var(--travel-accent)] transition-[width] duration-300"
           style={{ width: `${progress}%` }}
         />
       </div>

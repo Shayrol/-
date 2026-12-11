@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Jua, Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-import { Jua } from "next/font/google";
 
 const jua = Jua({
   subsets: ["latin"],
   weight: ["400"],
   display: "swap",
+  variable: "--font-display",
+});
+
+const notoSansKr = Noto_Sans_KR({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+  variable: "--font-body",
 });
 
 const geistSans = Geist({
@@ -46,6 +53,8 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var k="yeodam_theme";var s=localStorage.getItem(k);var d=s==="dark"||(!s&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;if(s==="dark"||s==="light"){r.dataset.mode=s;}else{r.dataset.mode=d?"dark":"light";}r.classList.toggle("dark",d);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -54,9 +63,13 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased ${jua.className}`}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${jua.variable} ${notoSansKr.variable} h-full antialiased`}
     >
-      <body className="flex flex-col min-h-screen w-full bg-[#F6F5F0]">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="flex flex-col min-h-screen w-full bg-[var(--travel-paper)] text-[var(--travel-ink)]">
         <div className="flex flex-1 flex-col">
           <Providers>{children}</Providers>
         </div>
