@@ -59,28 +59,34 @@ export default function TravelList({ searchParams }: TravelListProps) {
 
   if (isError)
     return (
-      <div className="py-10 text-center text-red-500">에러가 발생했습니다.</div>
+      <div className="py-12 text-center text-sm font-medium text-destructive">
+        에러가 발생했습니다.
+      </div>
     );
 
   const items = data?.response.body.items.item ?? [];
 
   return (
-    <div className="flex flex-col w-full mt-8 gap-10">
-      <div className="flex flex-col w-full">
-        <div className="flex text-center gap-1 py-2">
-          <h4 className="text-sm font-bold">검색결과</h4>
-          <span className="text-sm">
+    <div className="mt-10 flex w-full flex-col gap-10">
+      <div className="flex w-full flex-col gap-4">
+        <div className="flex items-baseline gap-2 border-b border-[var(--travel-rule)] pb-3">
+          <h2 className="text-lg font-bold text-[var(--travel-ink)]">검색 결과</h2>
+          <span className="text-sm font-medium tabular-nums text-[var(--travel-ink-muted)]">
             {totalCount.toLocaleString("ko-KR")}개
           </span>
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {isLoading ? (
             Array.from({ length: 30 }).map((_, index) => (
               <CardImageSkeleton key={index} />
             ))
           ) : items.length > 0 ? (
             items.map((travel, index) => (
-              <Link key={travel.contentid} href={`/travel/${travel.contentid}`}>
+              <Link
+                key={travel.contentid}
+                href={`/travel/${travel.contentid}`}
+                className="block rounded-[var(--travel-radius-panel)]"
+              >
                 <CardImage
                   key={travel.contentid}
                   travel={travel}
@@ -89,7 +95,7 @@ export default function TravelList({ searchParams }: TravelListProps) {
               </Link>
             ))
           ) : (
-            <div className="col-span-full py-10 text-center text-gray-400">
+            <div className="col-span-full py-12 text-center text-sm text-[var(--travel-ink-muted)]">
               검색 결과가 없습니다.
             </div>
           )}
@@ -97,7 +103,7 @@ export default function TravelList({ searchParams }: TravelListProps) {
       </div>
 
       {items.length > 0 && (
-        <div className="w-full p-4">
+        <div className="w-full py-2">
           <Pagination totalPage={totalPage} currentPage={currentPage} />
         </div>
       )}

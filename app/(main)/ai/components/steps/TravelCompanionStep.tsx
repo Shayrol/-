@@ -26,18 +26,17 @@ const TRAVEL_TOGETHER = [
 
 export default function TravelCompanionStep({ value, onChange }: Props) {
   return (
-    <section className="flex flex-col justify-center items-center  gap-10 w-full">
-      <div className="flex flex-col justify-center items-center gap-3">
-        <span className="text-xs font-bold text-[#EC5B3F]">STEP 03</span>
-        <h1 className="text-2xl font-normal text-[#17211B]">
+    <section className="flex w-full flex-col items-center justify-center gap-10">
+      <div className="flex flex-col items-center justify-center gap-2.5 text-center">
+        <h1 className="text-balance text-[clamp(1.5rem,3vw,2.25rem)] font-bold tracking-[-0.02em] text-[var(--travel-ink)]">
           주로 누구와 여행하나요?
         </h1>
-        <p className="text-sm font-normal text-[#647069]">
+        <p className="text-base text-[var(--travel-ink-muted)]">
           가장 자주 함께 떠나는 사람을 알려주세요.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 w-full gap-3">
+      <div className="grid w-full grid-cols-2 gap-3.5 lg:grid-cols-3">
         {TRAVEL_TOGETHER.map((item) => {
           const isSelected = value === item.title;
           const Icon = item.icon;
@@ -45,51 +44,46 @@ export default function TravelCompanionStep({ value, onChange }: Props) {
           return (
             <button
               key={item.title}
+              type="button"
               onClick={() => onChange(item.title)}
-              className={`
-                group relative flex flex-col justify-start items-center gap-4 p-6 w-full h-full max-h-36 border rounded-xl overflow-hidden
-                aspect-12/9 cursor-pointer transition-all sm:flex-row
-                ${
-                  isSelected
-                    ? "border-[#EC5B3F] ring-2 ring-[#EC5B3F] bg-[#FFF9F6]"
-                    : "border-[#DEDFD8] bg-white"
-                }
-              `}
+              aria-pressed={isSelected}
+              className={`group relative flex aspect-12/9 h-full max-h-36 w-full cursor-pointer flex-col items-center justify-start gap-4 overflow-hidden rounded-[var(--travel-radius-panel)] border p-6 transition-colors duration-150 sm:flex-row ${
+                isSelected
+                  ? "border-[var(--travel-accent)] bg-[var(--travel-accent-tint)]/45 ring-2 ring-[var(--travel-accent)]"
+                  : "border-[var(--travel-rule)] bg-[var(--travel-paper-elevated)] hover:border-[var(--travel-rule-strong)]"
+              }`}
             >
               <span
-                className={`
-                  flex justify-center items-center p-4 rounded-full
-                  ${isSelected ? "bg-[#FEE5DC]" : "bg-[#EEF0EB]"}
-                `}
+                className={`flex items-center justify-center rounded-full p-3.5 transition-colors duration-150 ${
+                  isSelected
+                    ? "bg-[var(--travel-accent-tint)] text-[var(--travel-accent)]"
+                    : "bg-[var(--travel-paper-well)] text-[var(--travel-ink-muted)]"
+                }`}
               >
-                <Icon
-                  className={`w-6 h-6 ${isSelected ? "text-[#EC5B3F]" : "text-[#54635A]"}`}
-                />
+                <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
 
-              <span className="flex flex-col justify-center items-start gap-1">
-                <strong className="text-base font-medium text-[#54635A]">
+              <span className="flex flex-col items-center justify-center gap-1 sm:items-start">
+                <strong className="text-base font-medium text-[var(--travel-ink)]">
                   {item.title}
                 </strong>
-                <small className="hidden text-xs font-normal text-[#8A928D] sm:block">
+                <small className="hidden text-xs font-normal text-[var(--travel-ink-muted)] sm:block">
                   {item.comment}
                 </small>
               </span>
 
               <span
-                className={`
-                  absolute top-3 right-3 z-10
-                  flex justify-center items-center
-                  w-6 h-6 rounded-full border
-                  transition-all duration-300
-                  ${isSelected ? "border-[#EC5B3F] bg-[#EC5B3F]" : "border-[#C7CBC5]"}
-                `}
+                className={`absolute top-3 right-3 z-10 flex h-6 w-6 items-center justify-center rounded-full border transition-colors duration-150 ${
+                  isSelected
+                    ? "border-[var(--travel-accent)] bg-[var(--travel-accent)] text-[var(--travel-accent-ink)]"
+                    : "border-[var(--travel-rule-strong)] text-transparent"
+                }`}
               >
                 <Check
-                  className={`
-                    w-4 h-4 text-white transition-all duration-300
-                    ${isSelected ? "scale-100 opacity-100" : "scale-50 opacity-0"}
-                  `}
+                  className={`h-4 w-4 transition-opacity duration-150 ${
+                    isSelected ? "opacity-100" : "opacity-0"
+                  }`}
+                  aria-hidden="true"
                 />
               </span>
             </button>

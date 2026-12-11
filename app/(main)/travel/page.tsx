@@ -17,10 +17,10 @@ export default async function TravelPage({ searchParams }: TravelPageProps) {
   const resolvedParams = await searchParams;
 
   return (
-    <section className="mt-5 w-full max-w-6xl px-5 sm:px-8">
+    <div className="mx-auto w-full max-w-[var(--travel-container)] px-[var(--travel-gutter)] pt-6 pb-16 sm:pt-8 sm:pb-24">
       <TravelSearch />
 
       <TravelList searchParams={resolvedParams} />
-    </section>
+    </div>
   );
 }

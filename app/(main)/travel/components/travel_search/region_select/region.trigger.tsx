@@ -16,29 +16,34 @@ export default function RegionTrigger({
   sigunguName,
 }: RegionTriggerProps) {
   return (
-    <div className="flex items-center justify-between h-10 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 cursor-pointer">
+    <div className="flex h-11 cursor-pointer items-center justify-between rounded-lg border border-[var(--travel-rule-strong)] bg-[var(--travel-paper)] px-4 transition-colors hover:border-[var(--travel-accent)]/50">
       <div className="flex min-w-0 items-center gap-2">
-        <MapPin className="h-4 w-4 shrink-0 text-[#EC5B3F]" />
+        <MapPin
+          className="h-4 w-4 shrink-0 text-[var(--travel-accent)]"
+          aria-hidden="true"
+        />
 
         <div className="flex min-w-0 items-center gap-1.5 text-sm">
           {regionCode ? (
             <>
-              <span className="text-[#EC5B3F]">{regionName}</span>
+              <span className="font-medium text-[var(--travel-accent)]">
+                {regionName}
+              </span>
 
-              <span className="text-gray-300">/</span>
+              <span className="text-[var(--travel-rule-strong)]">/</span>
 
-              <span className="truncate text-gray-600">
+              <span className="truncate text-[var(--travel-ink)]">
                 {sigunguCode ? sigunguName : "전체"}
               </span>
             </>
           ) : (
-            <span className="text-gray-500">전체 지역</span>
+            <span className="text-[var(--travel-ink-muted)]">전체 지역</span>
           )}
         </div>
       </div>
 
-      <span className="shrink-0 text-xs text-gray-400">
-        {regionCode ? "" : "지역을 선택해주세요"}
+      <span className="shrink-0 text-xs text-[var(--travel-ink-muted)]">
+        {regionCode ? "" : "지역 선택"}
       </span>
     </div>
   );

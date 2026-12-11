@@ -16,10 +16,10 @@ export default async function DetailLayout({
   const data = await getCommonInfo(travelId);
 
   return (
-    <>
+    <div className="detail-shell flex min-h-screen w-full flex-col">
       <HeaderBackButton data={data} />
-      <main className="w-full flex justify-center">{children}</main>
+      <main className="flex w-full flex-1 justify-center">{children}</main>
       <Footer />
-    </>
+    </div>
   );
 }

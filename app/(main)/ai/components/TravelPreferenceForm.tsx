@@ -170,10 +170,10 @@ export default function AiPage() {
 
   if (!isHydrated) {
     return (
-      <main className="flex flex-col justify-center gap-6 w-full py-16 px-5 sm:px-8 max-w-6xl pb-32">
-        <div className="h-6 w-48 animate-pulse rounded bg-muted" />
-        <div className="h-64 w-full animate-pulse rounded-xl bg-muted" />
-      </main>
+      <div className="mx-auto flex w-full max-w-[var(--travel-container)] flex-col justify-center gap-6 px-[var(--travel-gutter)] pt-10 pb-32 sm:pt-14">
+        <div className="h-6 w-48 animate-pulse rounded bg-[var(--travel-paper-well)]" />
+        <div className="h-64 w-full animate-pulse rounded-[var(--travel-radius-panel)] bg-[var(--travel-paper-well)]" />
+      </div>
     );
   }
 
@@ -182,21 +182,23 @@ export default function AiPage() {
   }
 
   return (
-    <main className="flex flex-col justify-center gap-10 w-full py-16 px-5 sm:px-8 max-w-6xl pb-32">
+    <div className="mx-auto flex w-full max-w-[var(--travel-container)] flex-col justify-center gap-10 px-[var(--travel-gutter)] pt-10 pb-32 sm:pt-14">
       <PreferenceProgress currentStep={currentStep} />
 
       {error && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-5 sm:px-8 py-3 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-5 py-3 text-sm text-destructive sm:px-6">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border py-20 text-center">
-          <p className="text-base font-medium">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--travel-radius-panel)] border border-[var(--travel-rule)] bg-[var(--travel-paper-elevated)] py-20 text-center">
+          <p className="text-base font-medium text-[var(--travel-ink)]">
             취향에 맞는 지역별 장소를 큐레이션하고 있어요...
           </p>
-          <p className="text-sm text-muted-foreground">잠시만 기다려 주세요.</p>
+          <p className="text-sm text-[var(--travel-ink-muted)]">
+            잠시만 기다려 주세요.
+          </p>
         </div>
       ) : (
         <>
@@ -255,6 +257,6 @@ export default function AiPage() {
           />
         </>
       )}
-    </main>
+    </div>
   );
 }

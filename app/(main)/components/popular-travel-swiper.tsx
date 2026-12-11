@@ -35,7 +35,7 @@ export default function PopularTravelSwiper() {
         >
           <Link
             href={`/travel/${travel.travelId}`}
-            className="relative flex justify-center items-end p-6 aspect-4/3 w-full rounded-4xl overflow-hidden"
+            className="relative flex aspect-4/3 w-full items-end justify-center overflow-hidden rounded-[var(--travel-radius-panel)] bg-[var(--travel-paper-well)] p-6"
           >
             <Image
               src={travel.image}
@@ -43,22 +43,22 @@ export default function PopularTravelSwiper() {
               fill
               priority
               sizes="(max-width: 640px) 100vw, 50vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-110"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/15 to-transparent" />
-            <div className="flex w-full justify-between items-center z-10">
-              <span className="flex flex-col gap-2">
-                <span className="text-sm font-medium text-white/75">
-                  {String(index + 1).padStart(2, "0")} ▪ {travel.region}
+            <div className="z-10 flex w-full items-center justify-between">
+              <span className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium tabular-nums text-white/80">
+                  {String(index + 1).padStart(2, "0")} / {travel.region}
                 </span>
 
-                <strong className="text-xl font-medium text-white">
+                <strong className="text-xl font-bold text-white">
                   {travel.name}
                 </strong>
               </span>
 
-              <span className="flex justify-center items-center w-10 h-10 duration-300 bg-white/10 border border-white/35 rounded-full group-hover:bg-white/40">
-                <ArrowRight className="h-5 w-5 text-white" />
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/15 transition-colors duration-150 group-hover:bg-white/35">
+                <ArrowRight className="h-5 w-5 text-white" aria-hidden="true" />
               </span>
             </div>
           </Link>

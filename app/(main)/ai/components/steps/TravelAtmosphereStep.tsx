@@ -38,18 +38,17 @@ export default function TravelAtmosphereStep({ value, onChange }: Props) {
   };
 
   return (
-    <section className="flex flex-col justify-center items-center gap-10 w-full">
-      <div className="flex flex-col justify-center items-center gap-3">
-        <span className="text-xs font-bold text-[#EC5B3F]">STEP 04</span>
-        <h1 className="text-2xl font-normal text-[#17211B]">
+    <section className="flex w-full flex-col items-center justify-center gap-10">
+      <div className="flex flex-col items-center justify-center gap-2.5 text-center">
+        <h1 className="text-balance text-[clamp(1.5rem,3vw,2.25rem)] font-bold tracking-[-0.02em] text-[var(--travel-ink)]">
           어떤 분위기의 여행을 좋아하세요?
         </h1>
-        <p className="text-sm font-normal text-[#647069]">
+        <p className="text-base text-[var(--travel-ink-muted)]">
           마음에 드는 분위기를 모두 선택해 주세요.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 w-full gap-3">
+      <div className="grid w-full grid-cols-1 gap-3.5 lg:grid-cols-2">
         {TRAVEL_MOOD.map((item, index) => {
           const isSelected = value.some(
             (selected) => selected.title === item.title,
@@ -58,41 +57,38 @@ export default function TravelAtmosphereStep({ value, onChange }: Props) {
           return (
             <button
               key={item.title}
+              type="button"
               onClick={() => handleSelect(item)}
               disabled={!isSelected && value.length >= 5}
-              className={`
-                group relative flex justify-between items-center gap-3 px-6 w-full h-full max-h-18 border rounded-xl overflow-hidden
-                aspect-12/9 cursor-pointer transition-all
-                ${
-                  isSelected
-                    ? "border-[#EC5B3F] ring-2 ring-[#EC5B3F] bg-[#FFF9F6]"
-                    : "border-[#DEDFD8] bg-white"
-                }
-                ${!isSelected && value.length >= 5 ? "opacity-50 cursor-not-allowed" : ""}
-                ${index === TRAVEL_MOOD.length - 1 ? "col-span-full" : ""}
-              `}
+              aria-pressed={isSelected}
+              className={`group relative flex h-16 w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-[var(--travel-radius-panel)] border px-6 transition-colors duration-150 ${
+                isSelected
+                  ? "border-[var(--travel-accent)] bg-[var(--travel-accent-tint)]/45 ring-2 ring-[var(--travel-accent)]"
+                  : "border-[var(--travel-rule)] bg-[var(--travel-paper-elevated)] hover:border-[var(--travel-rule-strong)]"
+              } ${!isSelected && value.length >= 5 ? "cursor-not-allowed opacity-50" : ""} ${
+                index === TRAVEL_MOOD.length - 1 ? "col-span-full" : ""
+              }`}
             >
-              <div className="flex justify-start items-center gap-3">
-                <span className="text-xs font-normal text-[#ACB1AD]">
+              <div className="flex items-center justify-start gap-3">
+                <span className="text-xs font-medium tabular-nums text-[var(--travel-ink-muted)]">
                   0{index + 1}
                 </span>
-                <strong className="text-base font-medium text-[#54635A]">
+                <strong className="text-base font-medium text-[var(--travel-ink)]">
                   {item.title}
                 </strong>
               </div>
               <span
-                className={`
-                  flex justify-center items-center
-                  w-6 h-6 rounded-full border
-                  transition-all duration-300
-                  ${isSelected ? "border-[#EC5B3F] bg-[#EC5B3F]" : "border-[#C7CBC5]"}
-                `}
+                className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors duration-150 ${
+                  isSelected
+                    ? "border-[var(--travel-accent)] bg-[var(--travel-accent)] text-[var(--travel-accent-ink)]"
+                    : "border-[var(--travel-rule-strong)] text-transparent"
+                }`}
               >
                 <Check
-                  className={`
-                    w-4 h-4 text-white transition-all duration-300
-                    ${isSelected ? "scale-100 opacity-100" : "scale-50 opacity-0"}
-                  `}
+                  className={`h-4 w-4 transition-opacity duration-150 ${
+                    isSelected ? "opacity-100" : "opacity-0"
+                  }`}
+                  aria-hidden="true"
                 />
               </span>
             </button>

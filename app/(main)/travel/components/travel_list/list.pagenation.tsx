@@ -109,7 +109,11 @@ export default function Pagination({
               <PaginationLink
                 href="#"
                 isActive={page === currentPage}
-                className={page === currentPage ? "text-[#EC5B3F]" : ""}
+                className={
+                  page === currentPage
+                    ? "border-[var(--travel-accent)]/40 bg-[var(--travel-accent-tint)]/50 text-[var(--travel-accent)]"
+                    : ""
+                }
                 onClick={(e) => {
                   e.preventDefault();
                   changePage(page);

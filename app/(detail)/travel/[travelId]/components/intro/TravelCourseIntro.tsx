@@ -26,9 +26,5 @@ export default function TravelCourseIntro({ intro }: Props) {
       icon: <Hourglass className="w-4 h-4" />,
     },
   ];
-  return (
-    <section className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-      <IntroInfoGrid items={items} />
-    </section>
-  );
+  return <IntroInfoGrid items={items} />;
 }

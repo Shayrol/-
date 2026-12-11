@@ -4,18 +4,23 @@ import { Info } from "lucide-react";
 
 export default function IntroNoData() {
   return (
-    <div className="flex flex-col justify-center items-center gap-3 w-full py-8 px-4 ">
-      <div className="flex justify-center items-center w-11 h-11 rounded-full bg-[#EC5B3F]/10 text-[#EC5B3F]">
-        <Info className="w-5 h-5" />
-      </div>
-
-      <div className="flex flex-col items-center gap-1 text-center">
-        <p className="text-sm font-semibold text-[#17211B]">
-          제공되는 정보가 없습니다.
-        </p>
-        <p className="text-xs sm:text-sm text-[#647069]">
-          현재 등록된 이용 안내 정보가 없습니다.
-        </p>
+    <div className="w-full space-y-4">
+      <h2 className="text-[clamp(1.5rem,2.5vw,2.25rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--travel-ink)]">
+        이용 안내
+      </h2>
+      <div className="flex items-start gap-3 border-t border-[var(--travel-rule)] pt-5">
+        <Info
+          className="mt-0.5 h-5 w-5 shrink-0 text-[var(--travel-accent)]"
+          aria-hidden="true"
+        />
+        <div className="space-y-1">
+          <p className="text-base font-medium text-[var(--travel-ink)]">
+            제공되는 정보가 없습니다.
+          </p>
+          <p className="text-sm text-[var(--travel-ink-muted)]">
+            현재 등록된 이용 안내 정보가 없습니다.
+          </p>
+        </div>
       </div>
     </div>
   );

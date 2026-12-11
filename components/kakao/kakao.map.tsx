@@ -70,12 +70,12 @@ export default function KakaoMap({
           white-space: nowrap;
         ">
           <div style="
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 11px;
+            font-weight: 500;
             color: #EC5B3F;
             margin-bottom: 2px;
           ">
-            YEODAM · TRAVEL
+            여담 위치 안내
           </div>
 
           <div style="
