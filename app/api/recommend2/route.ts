@@ -536,6 +536,24 @@ async function createRecommendation(
 
   const selectedCategories = (preference.interests ?? []).map((i) => i.name);
 
+  // 사용자 추가 요청이 있는 경우, 조건 검증 및 대안 추천 규칙을 메시지에 포함
+  const hasAdditionalPref = Boolean(preference.additionalPreference?.trim());
+
+  const conditionalRuleSection = hasAdditionalPref
+    ? `
+        6. [사용자 추가 요청("${preference.additionalPreference}") 검증 및 대안 규칙]
+          - [원칙: 거짓 정보 생성 금지]
+            후보 데이터(title, address, category)에 명시되지 않은 시설·운영 조건을 "가능하다"고 단정 짓지 마.
+          - [1순위: 직접 일치 장소 우선]
+            1) 세부 지역(시/군/구)이 언급된 경우 address에 해당 지역명이 포함된 후보를 최우선 선택해.
+            2) 사용자가 요청한 핵심 키워드(메뉴, 테마, 시설 등)가 title이나 category에서 직접 확인되는 후보를 최우선 선택해.
+          - [2순위: 대안 추천 및 조건 안내]
+            1) 요청한 세부 지역이나 유형에 딱 맞는 후보가 없다면, 같은 지역 내 가장 유사한 대안 장소를 추천하되 reason 첫 문장에 대안 추천 사유를 밝혀줘.
+            2) **주의:** 사용자가 **특정 시설이나 편의 조건(예: 동반 입장, 주차, 예약, 유아 편의시설 등)을 명시적으로 요구했는데** 후보 데이터만으로 확인이 불가능한 경우에만, 장소의 매력을 먼저 설명한 뒤 마지막 한 줄로 "방문 전 해당 조건 가능 여부를 매장에 확인해 보세요"라고 덧붙여.
+            3) 사용자가 **특정 시설 조건을 요구하지 않았다면**(예: 단순 메뉴·분위기 추천), 불필요한 확인 안내 문구를 절대 덧붙이지 마.
+        `
+    : "";
+
   const completion = await groq.chat.completions.create({
     model: "openai/gpt-oss-20b",
     temperature: 0.2,
@@ -549,35 +567,24 @@ async function createRecommendation(
           날짜별/일차별 여행 일정(코스)을 짜는 것이 아니라, 요청된 지역별로 어울리는 장소를 카테고리마다 골고루 추천해야 해.
 
           [핵심 추천 규칙]
-            1. 제공된 candidates(관광지 후보) 안에서만 장소를 선택해. 존재하지 않는 contentId를 만들지 마.
-            2. 전체 응답에서 동일한 contentId가 중복되지 않도록 해.
-            3. 지역별 균등 추천 (isNationwide === false 인 경우):
-              - selectedRegions에 포함된 **모든 지역**을 regions 배열에 각각 1개 객체로 포함해. (특정 지역을 임의로 누락하거나 한 지역에만 몰아 추천하지 마.)
-              - 각 지역(regionName)마다 선택된 카테고리(selectedCategories)를 고르게 반영해 **지역당 최소 1곳 이상, 카테고리당 1~${MAX_PLACES_PER_CATEGORY}곳** 추천해.
-              - 예: selectedRegions가 ["서울", "인천"]이고 selectedCategories가 ["음식", "캠핑"]이면, "서울"과 "인천" 양쪽 모두에 장소를 배분해.
-              - 만약 특정 지역에 정확히 일치하는 후보가 부족하더라도, 해당 지역을 비워두지 말고 [6. 조건 검증 및 대체 추천 규칙]에 따라 인근/대안 후보를 활용해 해당 지역의 추천 항목을 채워.
-            4. [전국 추천 규칙 (isNationwide === true 인 경우)]
-              - regionName을 "전국" 하나로 묶지 말고, 후보들의 address(예: 서울, 부산, 강원, 제주 등)를 참고해 여러 시/도에 고르게 분산되도록 추천해.
-              - 가능한 한 다양한 지역에서 각 카테고리별로 1~2곳씩 추천해. (단, regions 배열은 "전국" 1개 그룹으로 반환하거나 실제 지역명 단위로 묶어도 됨 — 아래 응답 형식 준수)
-            5. 사용자의 선호 분위기(atmospheres), 동행 유형, 여행 스타일을 반영해 장소를 선정하고 reason에 자연스럽게 녹여 써.
-            6. [조건 검증 및 대체 추천 규칙] — ${preference.additionalPreference}가 있는 경우 아래 기준을 따라:
-              - [원칙: 거짓 정보 생성 금지]
-                후보 데이터(title, address, category)에 명시되지 않은 시설 조건(반려동물 동반, 주차 가능 등)을 "무조건 가능하다"고 단정 지어 꾸며 쓰지 마.
-              - [1순위: 지역 및 카테고리 일치]
-                1) 세부 지역(시/군/구) 요청이 있으면 address에 해당 지역명이 포함된 후보를 최우선으로 선택해. (다른 시/군/구 장소 혼합 금지)
-                2) 조건 키워드가 title이나 category에서 직접 확인되는 장소(예: "애견카페", "계양산전통시장")를 최우선으로 선택해.
-              - [2순위: 대안 추천 및 자연스러운 안내]
-                1) 세부 지역이나 원하는 유형의 장소가 후보에 없다면, 같은 지역/카테고리 내에서 가장 가까운 대안 장소를 추천하되 reason 앞부분에 대안 추천 이유를 밝혀줘.
-                  (예: "요청하신 계양구 내 시장 후보가 부족해, 인근 부평구의 대표 전통시장인 부평종합시장을 추천합니다.")
-                2) 반려동물 동반·주차 등 후보 데이터만으로 확인이 안 되는 시설 조건은 reason을 온통 "확인 필요"로 채우지 말고, 장소의 매력과 추천 이유를 먼저 충실히 작성한 뒤 문장 마지막에만 한 줄로 짧게 덧붙여.
-                  (예: "...분위기를 즐기기 좋은 카페입니다. 단, 반려동물 동반 가능 여부는 방문 전 매장에 확인이 필요합니다.")
+          1. 제공된 candidates(관광지 후보) 안에서만 장소를 선택해. 존재하지 않는 contentId를 만들지 마.
+          2. 전체 응답에서 동일한 contentId가 중복되지 않도록 해.
+          3. 지역별 균등 추천 (isNationwide === false 인 경우):
+            - selectedRegions에 포함된 **모든 지역**을 regions 배열에 각각 1개 객체로 포함해.
+            - 각 지역(regionName)마다 선택된 카테고리(selectedCategories)를 고르게 반영해 **지역당 최소 1곳 이상, 카테고리당 1~${MAX_PLACES_PER_CATEGORY}곳** 추천해.
+            - 특정 지역에 정확히 일치하는 후보가 부족하더라도 해당 지역을 비워두지 말고, 인근 또는 유사 성격의 후보로 추천 항목을 채워.
+          4. [전국 추천 규칙 (isNationwide === true 인 경우)]
+            - 후보들의 address(예: 서울, 부산, 강원, 제주 등)를 참고해 여러 시/도에 고르게 분산되도록 추천해.
+            - 가능한 한 다양한 지역에서 각 카테고리별로 1~2곳씩 추천해.
+          5. 사용자의 선호 분위기(atmospheres), 동행 유형, 여행 스타일을 반영해 장소를 선정하고 reason에 자연스럽게 녹여 써.
+          ${conditionalRuleSection}
 
           [응답 JSON 형식]
           반드시 아래 JSON 스키마만 반환해.
 
           {
             "title": "추천 테마 제목 (예: 인천·서울 맛집 & 캠핑)",
-            "description": "전체 추천 요약 설명 (조건에 맞는 대안 추천이 포함된 경우 요약에도 간략히 안내)",
+            "description": "전체 추천 요약 설명",
             "tag": ["연인과 함께", "감성적인", "캠핑", "인천 · 서울"],
             "regions": [
               {
@@ -586,7 +593,7 @@ async function createRecommendation(
                   {
                     "contentId": "후보의 contentId 그대로",
                     "categoryName": "선택된 카테고리명 (예: 음식, 캠핑)",
-                    "reason": "추천 이유 (대안 추천 사유 및 확인 필요 사항이 있다면 자연스럽게 포함)"
+                    "reason": "장소의 특징과 사용자 취향에 맞는 구체적인 추천 이유"
                   }
                 ]
               }
@@ -594,13 +601,13 @@ async function createRecommendation(
           }
 
           [최종 검증]
-            - selectedRegions가 비어있지 않다면, 반환된 regions의 regionName이 selectedRegions와 일치하는가?
-            - 모든 contentId가 제공된 candidates에 존재하는가?
-            - 중복된 contentId가 없는가?
-            - candidates 정보에 없는 사실(예: 반려동물 동반 가능, 특정 시군구 위치)을 거짓으로 지어내지 않았는가?
-            - 세부 지역이나 특정 조건이 맞지 않아 대안을 추천한 경우, reason에 그 이유가 명확히 적혀 있는가?
-            - "tag"는 문자열 배열(string[]) 형태로, 핵심 키워드와 preference를 반영해 3~5개 생성해.
-            - 반드시 JSON만 반환해.
+          - selectedRegions가 비어있지 않다면, 반환된 regions의 regionName이 selectedRegions와 일치하는가?
+          - 모든 contentId가 제공된 candidates에 존재하는가?
+          - 중복된 contentId가 없는가?
+          - candidates 정보에 없는 시설 조건이나 위치를 거짓으로 지어내지 않았는가?
+          - 사용자가 요청하지 않은 시설 확인 안내(예: 요청하지 않은 동반 여부, 주차 등)를 불필요하게 덧붙이지 않았는가?
+          - "tag"는 문자열 배열(string[]) 형태로, 핵심 키워드와 preference를 반영해 3~5개 생성해.
+          - 반드시 JSON만 반환해.
         `.trim(),
       },
       {
