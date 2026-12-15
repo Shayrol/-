@@ -19,6 +19,7 @@ const MAX_CANDIDATES_PER_REGION = 25;
 const MAX_TOTAL_CANDIDATES = 60;
 const MAX_LLM_CANDIDATES = 60;
 const MAX_PLACES_PER_CATEGORY = 2; // 지역 내 카테고리별 최대 추천 개수
+const RECOMMENDATION_NUM_OF_ROWS = 60; // 카테고리 검색 시 최대 가져올 관광지 개수
 
 const INTEREST_KEYWORDS: Record<string, string[]> = {
   FD: ["맛집", "카페", "음식"],
@@ -88,8 +89,27 @@ export interface RecommendationApiResponse {
 }
 
 // ========================================
-// Region Utility
+// Region & Category Utility
 // ========================================
+
+function getAllowedCategoryCodes(preference: TravelPreference): Set<string> {
+  return new Set(
+    (preference.interests ?? [])
+      .map((item) => String(item.parentCode ?? item.code ?? "").trim())
+      .filter(Boolean),
+  );
+}
+
+function isMatchingCategory(
+  item: CandidateWithRegion,
+  allowedCodes: Set<string>,
+): boolean {
+  if (allowedCodes.size === 0) {
+    return true;
+  }
+  const code = String(item.category ?? "").trim();
+  return code.length > 0 && allowedCodes.has(code);
+}
 
 function normalizePreferredRegions(rawRegions: unknown): PreferredRegion[] {
   if (!Array.isArray(rawRegions)) {
@@ -126,6 +146,7 @@ function normalizePreferredRegions(rawRegions: unknown): PreferredRegion[] {
 // Tourism Utility
 // ========================================
 
+// 응답 구조 꺼내기 + 배열 통일
 function getItems(data: TravelResponse): TravelItem[] {
   const items = data?.response?.body?.items?.item;
 
@@ -136,6 +157,7 @@ function getItems(data: TravelResponse): TravelItem[] {
   return Array.isArray(items) ? items : [items];
 }
 
+// 내부 표준 스키마로 변환 - API 응답 기준이 아닌..
 function normalizeTourism(
   item: TravelItem,
   region?: PreferredRegion,
@@ -161,6 +183,7 @@ function normalizeTourism(
   };
 }
 
+// 기준 중복 제거 및 정보 병합 - 같은 장소(contentId)가 들어오면 하나로 합침 + 합치는 과정에 image, address, mapX, mapY 중 비어 있으면 채워 넣음
 function removeDuplicates(items: CandidateWithRegion[]): CandidateWithRegion[] {
   const map = new Map<string, CandidateWithRegion>();
 
@@ -189,6 +212,7 @@ function removeDuplicates(items: CandidateWithRegion[]): CandidateWithRegion[] {
   return Array.from(map.values());
 }
 
+// 여러 지역 후보를 고르게 섞어 상한선 맞추기 위한 함수
 function mergeRegionalCandidates(
   perRegionLists: CandidateWithRegion[][],
   maxTotal: number,
@@ -212,9 +236,11 @@ function mergeRegionalCandidates(
 }
 
 // ========================================
-// Search Intent Extraction
+// Search Intent Extraction (additionalPreference / 추가 요청사항에 대한 키워드 추출용 - 지역 + 키워드)
 // ========================================
 
+// extractSearchIntent의 LLM API에 문제가 생길 시 최소한의 분류 대안로직
+// - extractSearchIntent 실패 시 내 기준 규칙 기반으로 최소한 분류를 통해 좀더 정확성 높이기 위함
 function extractSearchIntentFallback(text: string): AdditionalSearchIntent {
   const subRegionMatch = text.match(/([가-힣]{1,5}(?:시|군|구|읍|면|동))/);
   const subRegionName = subRegionMatch ? subRegionMatch[1] : null;
@@ -241,6 +267,7 @@ function extractSearchIntentFallback(text: string): AdditionalSearchIntent {
   };
 }
 
+// 시/군/구 세부 지역 요청 시 검색 결과를 통해 해당 지역 필터 LLM API로 추출 - 예) 계양구 주변 맛집 추천해줘
 async function extractSearchIntent(
   additionalPreference?: string,
 ): Promise<AdditionalSearchIntent> {
@@ -267,8 +294,8 @@ async function extractSearchIntent(
           role: "system",
           content: `
             사용자의 추가 요청사항에서 한국관광공사 TourAPI 검색에 쓸 핵심 정보를 JSON으로 추출해.
-            - subRegionName: 시/군/구/동 등 세부 지역명이 있으면 추출 (예: "계양구", "해운대구"). 시/도("인천", "서울")만 있으면 null.
-            - searchKeywords: 장소명(title) 검색에 쓸 짧은 단일 키워드 1~4개. 지역명과 장소 유형을 붙이지 말고 분리해.
+              - subRegionName: 시/군/구/동 등 세부 지역명이 있으면 추출 (예: "계양구", "해운대구"). 시/도("인천", "서울")만 있으면 null.
+              - searchKeywords: 장소명(title) 검색에 쓸 짧은 단일 키워드 1~4개. 지역명과 장소 유형을 붙이지 말고 분리해.
               (예: "계양구 주변 시장 추천해줘" -> ["시장", "전통시장", "계양"], "반려동물 동반 카페" -> ["카페", "애견", "반려동물"])
             반드시 {"subRegionName": string | null, "searchKeywords": string[]} 형태로만 반환해.
           `.trim(),
@@ -303,7 +330,7 @@ async function extractSearchIntent(
 }
 
 // ========================================
-// Tourism Retrieval
+// Tourism Retrieval (카테고리 1순위 조회 및 필터링)
 // ========================================
 
 async function getSingleRegionCandidates(
@@ -311,12 +338,30 @@ async function getSingleRegionCandidates(
   region: PreferredRegion | undefined,
   baseKeywords: string[],
   intent: AdditionalSearchIntent,
+  allowedCodes: Set<string>,
 ): Promise<CandidateWithRegion[]> {
   const interests = preference.interests ?? [];
+  const pagesToFetch = intent.subRegionName ? [1, 2] : [1];
 
-  // 1) 추가 요청 키워드 검색 (최우선)
+  // 1) 선택 카테고리 기반 목록 조회 (가장 신뢰도 높은 1순위 소스)
+  const categoryTasks = interests.flatMap((interest) =>
+    pagesToFetch.map((pageNo) => ({
+      priority: 1,
+      name: `[${region?.name ?? "전국"}(${region?.code ?? "ALL"})] 카테고리 검색: ${interest.name} (${interest.code}, p.${pageNo})`,
+      request: () =>
+        getTourismInfo({
+          lDongRegnCd: region?.code,
+          lclsSystm1: interest.parentCode ?? interest.code,
+          lclsSystm2: interest.parentCode ? interest.code : undefined,
+          pageNo,
+          numOfRows: RECOMMENDATION_NUM_OF_ROWS,
+        }),
+    })),
+  );
+
+  // 2) 추가 요청 키워드 검색
   const additionalKeywordTasks = intent.searchKeywords.map((keyword) => ({
-    priority: 1,
+    priority: 2,
     name: `[${region?.name ?? "전국"}(${region?.code ?? "ALL"})] 추가조건 키워드 검색: ${keyword}`,
     request: () =>
       getKeywordInfo({
@@ -325,23 +370,6 @@ async function getSingleRegionCandidates(
         pageNo: 1,
       }),
   }));
-
-  // 2) 세부 지역(시군구)이 명시된 경우 1~2페이지까지 조회해 누락 방지
-  const pagesToFetch = intent.subRegionName ? [1, 2] : [1];
-
-  const categoryTasks = interests.flatMap((interest) =>
-    pagesToFetch.map((pageNo) => ({
-      priority: 2,
-      name: `[${region?.name ?? "전국"}(${region?.code ?? "ALL"})] 카테고리 검색: ${interest.name} (${interest.code}, p.${pageNo})`,
-      request: () =>
-        getTourismInfo({
-          lDongRegnCd: region?.code,
-          lclsSystm1: interest.parentCode ?? interest.code,
-          lclsSystm2: interest.parentCode ? interest.code : undefined,
-          pageNo,
-        }),
-    })),
-  );
 
   // 3) 기본 카테고리 키워드 검색
   const baseKeywordTasks = baseKeywords.map((keyword) => ({
@@ -356,14 +384,14 @@ async function getSingleRegionCandidates(
   }));
 
   const tasks = [
-    ...additionalKeywordTasks,
     ...categoryTasks,
+    ...additionalKeywordTasks,
     ...baseKeywordTasks,
   ];
   const results = await Promise.allSettled(tasks.map((task) => task.request()));
 
-  const priorityItems: TravelItem[] = [];
-  const normalItems: TravelItem[] = [];
+  const categoryItems: TravelItem[] = [];
+  const keywordItems: TravelItem[] = [];
   let successCount = 0;
   let failureCount = 0;
 
@@ -380,9 +408,9 @@ async function getSingleRegionCandidates(
       });
 
       if (task.priority === 1) {
-        priorityItems.push(...data);
+        categoryItems.push(...data);
       } else {
-        normalItems.push(...data);
+        keywordItems.push(...data);
       }
     } else {
       failureCount++;
@@ -403,15 +431,24 @@ async function getSingleRegionCandidates(
       .map((item) => normalizeTourism(item, region))
       .filter((item): item is CandidateWithRegion => item !== null);
 
-  const normalizedPriority = normalizeList(priorityItems);
-  const normalizedNormal = normalizeList(normalItems);
+  const normalizedCategory = normalizeList(categoryItems);
+  const normalizedKeyword = normalizeList(keywordItems);
 
-  const combined = removeDuplicates([
-    ...normalizedPriority,
-    ...normalizedNormal,
-  ]);
+  // 키워드 검색 결과 중에서도 선택 카테고리와 일치하는 항목만 우선 사용
+  const matchingKeyword = normalizedKeyword.filter((item) =>
+    isMatchingCategory(item, allowedCodes),
+  );
 
-  // 세부 지역명이 있으면 해당 주소나 제목이 포함된 후보를 최상단으로 정렬
+  let combined = removeDuplicates([...normalizedCategory, ...matchingKeyword]);
+
+  // 선택 카테고리에 해당하는 후보가 아예 없을 때만 비카테고리 키워드 결과를 차선으로 포함
+  if (combined.length === 0 && normalizedKeyword.length > 0) {
+    console.warn(
+      `[${region?.name ?? "전국"}] 선택 카테고리(${Array.from(allowedCodes).join(", ")}) 후보가 없어 키워드 결과로 폴백합니다.`,
+    );
+    combined = removeDuplicates(normalizedKeyword);
+  }
+
   const subRegion = intent.subRegionName;
   if (subRegion) {
     combined.sort((a, b) => {
@@ -429,6 +466,7 @@ async function getSingleRegionCandidates(
 async function getTourismCandidates(
   preference: TravelPreference,
   regions: PreferredRegion[],
+  allowedCodes: Set<string>,
 ): Promise<CandidateWithRegion[]> {
   const interests = preference.interests ?? [];
 
@@ -453,6 +491,7 @@ async function getTourismCandidates(
       undefined,
       baseKeywords,
       intent,
+      allowedCodes,
     );
   }
 
@@ -466,7 +505,13 @@ async function getTourismCandidates(
 
   const regionResults = await Promise.allSettled(
     regions.map((region) =>
-      getSingleRegionCandidates(preference, region, baseKeywords, intent),
+      getSingleRegionCandidates(
+        preference,
+        region,
+        baseKeywords,
+        intent,
+        allowedCodes,
+      ),
     ),
   );
 
@@ -536,29 +581,12 @@ async function createRecommendation(
 
   const selectedCategories = (preference.interests ?? []).map((i) => i.name);
 
-  // 사용자 추가 요청이 있는 경우, 조건 검증 및 대안 추천 규칙을 메시지에 포함
-  const hasAdditionalPref = Boolean(preference.additionalPreference?.trim());
-
-  const conditionalRuleSection = hasAdditionalPref
-    ? `
-        6. [사용자 추가 요청("${preference.additionalPreference}") 검증 및 대안 규칙]
-          - [원칙: 거짓 정보 생성 금지]
-            후보 데이터(title, address, category)에 명시되지 않은 시설·운영 조건을 "가능하다"고 단정 짓지 마.
-          - [1순위: 직접 일치 장소 우선]
-            1) 세부 지역(시/군/구)이 언급된 경우 address에 해당 지역명이 포함된 후보를 최우선 선택해.
-            2) 사용자가 요청한 핵심 키워드(메뉴, 테마, 시설 등)가 title이나 category에서 직접 확인되는 후보를 최우선 선택해.
-          - [2순위: 대안 추천 및 조건 안내]
-            1) 요청한 세부 지역이나 유형에 딱 맞는 후보가 없다면, 같은 지역 내 가장 유사한 대안 장소를 추천하되 reason 첫 문장에 대안 추천 사유를 밝혀줘.
-            2) **주의:** 사용자가 **특정 시설이나 편의 조건(예: 동반 입장, 주차, 예약, 유아 편의시설 등)을 명시적으로 요구했는데** 후보 데이터만으로 확인이 불가능한 경우에만, 장소의 매력을 먼저 설명한 뒤 마지막 한 줄로 "방문 전 해당 조건 가능 여부를 매장에 확인해 보세요"라고 덧붙여.
-            3) 사용자가 **특정 시설 조건을 요구하지 않았다면**(예: 단순 메뉴·분위기 추천), 불필요한 확인 안내 문구를 절대 덧붙이지 마.
-        `
-    : "";
-
   const completion = await groq.chat.completions.create({
     model: "openai/gpt-oss-20b",
     temperature: 0.2,
+    reasoning_effort: "low",
     response_format: { type: "json_object" },
-    max_completion_tokens: 8192,
+    max_completion_tokens: 4096,
     messages: [
       {
         role: "system",
@@ -566,48 +594,44 @@ async function createRecommendation(
           너는 사용자의 취향과 관심 카테고리에 맞춰 지역별 장소를 추천하는 여행 큐레이션 AI야.
           날짜별/일차별 여행 일정(코스)을 짜는 것이 아니라, 요청된 지역별로 어울리는 장소를 카테고리마다 골고루 추천해야 해.
 
-          [핵심 추천 규칙]
-          1. 제공된 candidates(관광지 후보) 안에서만 장소를 선택해. 존재하지 않는 contentId를 만들지 마.
-          2. 전체 응답에서 동일한 contentId가 중복되지 않도록 해.
-          3. 지역별 균등 추천 (isNationwide === false 인 경우):
-            - selectedRegions에 포함된 **모든 지역**을 regions 배열에 각각 1개 객체로 포함해.
-            - 각 지역(regionName)마다 선택된 카테고리(selectedCategories)를 고르게 반영해 **지역당 최소 1곳 이상, 카테고리당 1~${MAX_PLACES_PER_CATEGORY}곳** 추천해.
-            - 특정 지역에 정확히 일치하는 후보가 부족하더라도 해당 지역을 비워두지 말고, 인근 또는 유사 성격의 후보로 추천 항목을 채워.
-          4. [전국 추천 규칙 (isNationwide === true 인 경우)]
-            - 후보들의 address(예: 서울, 부산, 강원, 제주 등)를 참고해 여러 시/도에 고르게 분산되도록 추천해.
-            - 가능한 한 다양한 지역에서 각 카테고리별로 1~2곳씩 추천해.
-          5. 사용자의 선호 분위기(atmospheres), 동행 유형, 여행 스타일을 반영해 장소를 선정하고 reason에 자연스럽게 녹여 써.
-          ${conditionalRuleSection}
+          [추천 판단 우선순위]
+          - 1순위(절대 기준): 사용자가 선택한 카테고리(${selectedCategories.join(", ")}) 및 candidates의 category 코드(FD:맛집, SH:쇼핑, NA:자연, EV:축제, EX:체험, HS:역사, LS:레저, VE:문화, AC:숙박, C01:코스)
+          - 2순위(선별 기준): 선택된 카테고리 후보들 **내부에서** preference.additionalPreference, atmospheres, companion, travelStyle을 반영해 최적의 장소를 선별
 
-          [응답 JSON 형식]
+          [핵심 추천 규칙]
+            1. 반드시 제공된 candidates 배열에 존재하는 contentId만 선택하고, 중복 선택하지 마.
+            2. 사용자가 선택한 카테고리(${selectedCategories.join(", ")})와 일치하는 후보만 골라. 다른 카테고리의 시설(예: 맛집 선택 시 테마관·박물관·유적지·문화시설)은 절대 선택하지 마.
+            3. 분위기(atmospheres), 동행 유형(companion), 여행 스타일(travelStyle), 추가 요청(additionalPreference)은 선택된 카테고리 내부에서 장소를 고르는 기준으로만 사용해.
+              - 예: 맛집(FD) + "옛날 생각나는 장소" -> 노포, 오래된 로컬 식당, 전통 한식당 등 음식점 중에서 감성에 맞는 곳을 선택.
+            4. ${
+              isNationwide
+                ? "전국 추천이므로 candidates의 address(서울, 부산, 인천, 경북, 제주 등)를 참고해 여러 시/도에 고르게 분산해 4~6곳 추천해."
+                : `selectedRegions의 모든 지역을 regions 배열에 포함하고, 각 지역마다 카테고리별로 1~${MAX_PLACES_PER_CATEGORY}곳씩 추천해.`
+            }
+            5. candidates 데이터에 없는 시설·편의 조건(주차, 예약, 반려동물 가능 여부 등)을 지어내지 마. 사용자가 특정 편의시설을 명시적으로 요구한 경우에만 reason 마지막 문장에 "방문 전 해당 조건 가능 여부를 매장에 확인해 보세요."를 붙여.
+            6. reason은 장소 특징과 사용자 취향 연결 근거를 담아 1~2문장으로 간결하게 작성해.
+            7. categoryName에는 "${selectedCategories[0] ?? ""}"처럼 사용자가 선택한 카테고리 name 그대로 넣어.
+
+          [응답 JSON 스키마]
           반드시 아래 JSON 스키마만 반환해.
 
           {
-            "title": "추천 테마 제목 (예: 인천·서울 맛집 & 캠핑)",
-            "description": "전체 추천 요약 설명",
-            "tag": ["연인과 함께", "감성적인", "캠핑", "인천 · 서울"],
+            "title": "추천 테마 제목",
+            "description": "전체 추천 요약 설명 (1~2문장)",
+            "tag": ["태그1", "태그2", "태그3"],
             "regions": [
               {
-                "regionName": "인천",
+                "regionName": "지역명 (전국의 경우 '전국')",
                 "places": [
                   {
                     "contentId": "후보의 contentId 그대로",
-                    "categoryName": "선택된 카테고리명 (예: 음식, 캠핑)",
-                    "reason": "장소의 특징과 사용자 취향에 맞는 구체적인 추천 이유"
+                    "categoryName": "선택 카테고리 name 그대로",
+                    "reason": "장소 특징과 사용자 취향 연결 근거 (1~2문장)"
                   }
                 ]
               }
             ]
           }
-
-          [최종 검증]
-          - selectedRegions가 비어있지 않다면, 반환된 regions의 regionName이 selectedRegions와 일치하는가?
-          - 모든 contentId가 제공된 candidates에 존재하는가?
-          - 중복된 contentId가 없는가?
-          - candidates 정보에 없는 시설 조건이나 위치를 거짓으로 지어내지 않았는가?
-          - 사용자가 요청하지 않은 시설 확인 안내(예: 요청하지 않은 동반 여부, 주차 등)를 불필요하게 덧붙이지 않았는가?
-          - "tag"는 문자열 배열(string[]) 형태로, 핵심 키워드와 preference를 반영해 3~5개 생성해.
-          - 반드시 JSON만 반환해.
         `.trim(),
       },
       {
@@ -644,13 +668,14 @@ async function createRecommendation(
 }
 
 // ========================================
-// Recommendation Validation
+// Recommendation Validation (카테고리 불일치 2차 방어)
 // ========================================
 
 function validateRecommendation(
   recommendation: LLMRecommendationResponse,
   candidates: CandidateWithRegion[],
   requestedRegions: PreferredRegion[],
+  allowedCodes: Set<string>,
 ): {
   title: string;
   tag: string[];
@@ -660,6 +685,10 @@ function validateRecommendation(
   if (!recommendation || !Array.isArray(recommendation.regions)) {
     throw new Error("추천 결과의 지역 데이터가 올바르지 않습니다.");
   }
+
+  const hasMatchingCandidate = candidates.some((item) =>
+    isMatchingCategory(item, allowedCodes),
+  );
 
   const candidateMap = new Map(
     candidates.map((item) => [item.contentId, item]),
@@ -683,9 +712,19 @@ function validateRecommendation(
         return;
       }
 
+      // 선택 카테고리 후보가 존재하는데 LLM이 다른 카테고리(예: VE)를 고른 경우 차단
+      if (
+        hasMatchingCandidate &&
+        !isMatchingCategory(candidate, allowedCodes)
+      ) {
+        console.warn(
+          `[카테고리 불일치 제외] contentId=${candidate.contentId}, title=${candidate.title}, category=${candidate.category}`,
+        );
+        return;
+      }
+
       usedContentIds.add(contentId);
 
-      // CandidateWithRegion 내부 필드 제외 후 반환
       const { regionCode: _rc, regionName: _rn, ...baseCandidate } = candidate;
 
       validPlaces.push({
@@ -745,13 +784,20 @@ export async function POST(req: Request) {
       );
     }
 
+    const allowedCodes = getAllowedCategoryCodes(preference);
+
     console.log("[장소 추천 요청]", {
       regions,
       regionCount: regions.length,
       interests: preference.interests,
+      allowedCodes: Array.from(allowedCodes),
     });
 
-    const candidates = await getTourismCandidates(preference, regions);
+    const candidates = await getTourismCandidates(
+      preference,
+      regions,
+      allowedCodes,
+    );
 
     if (candidates.length === 0) {
       return NextResponse.json(
@@ -773,6 +819,7 @@ export async function POST(req: Request) {
       recommendation,
       candidates,
       regions,
+      allowedCodes,
     );
 
     const hasPlaces = validated.regions.some((r) => r.places.length > 0);
