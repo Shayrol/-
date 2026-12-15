@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { API_KEY, TOUR_API_URL } from "../api_key";
 import {
   CommonInfoResponse,
@@ -24,6 +25,9 @@ export async function getCommonInfo(
 
   const response = await fetch(
     `${TOUR_API_URL}/detailCommon2?${params.toString()}`,
+    {
+      next: { revalidate: 86400 }, // 24시간(86400초)
+    },
   );
 
   if (!response.ok) {
@@ -59,6 +63,9 @@ export async function getDetailIntro({
 
   const response = await fetch(
     `${TOUR_API_URL}/detailIntro2?${params.toString()}`,
+    {
+      next: { revalidate: 86400 }, // 24시간(86400초)
+    },
   );
 
   if (!response.ok) {
@@ -90,6 +97,9 @@ export async function getDetailImage(
 
   const response = await fetch(
     `${TOUR_API_URL}/detailImage2?${params.toString()}`,
+    {
+      next: { revalidate: 86400 }, // 24시간(86400초)
+    },
   );
 
   if (!response.ok) {
@@ -103,6 +113,12 @@ export async function getDetailImage(
 
 // 통합 요청 함수
 export async function getTravelDetail(travelId: string) {
+  // "use cache";
+  // cacheLife({
+  //   revalidate: 86400,
+  //   expire: 604800,
+  // });
+
   const common = await getCommonInfo(travelId);
   const item = common.response.body.items.item[0];
 
