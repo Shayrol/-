@@ -6,6 +6,7 @@ interface GetTourismInfoParams {
   lclsSystm1?: string;
   lclsSystm2?: string;
   pageNo?: number;
+  numOfRows?: number;
 }
 
 // 지역기반 관광정보조회 🔔
@@ -15,11 +16,12 @@ export async function getTourismInfo({
   lclsSystm1,
   lclsSystm2,
   pageNo = 1,
+  numOfRows = 30,
 }: GetTourismInfoParams) {
   const params = new URLSearchParams({
     serviceKey: API_KEY,
-    numOfRows: "30",
     pageNo: String(pageNo),
+    numOfRows: String(numOfRows),
     MobileOS: "ETC",
     MobileApp: "MyTravel",
     _type: "json",
