@@ -65,8 +65,6 @@ export default function TravelAtmosphereStep({ value, onChange }: Props) {
                 isSelected
                   ? "border-[var(--travel-accent)] bg-[var(--travel-accent-tint)]/45 ring-2 ring-[var(--travel-accent)]"
                   : "border-[var(--travel-rule)] bg-[var(--travel-paper-elevated)] hover:border-[var(--travel-rule-strong)]"
-              } ${!isSelected && value.length >= 5 ? "cursor-not-allowed opacity-50" : ""} ${
-                index === TRAVEL_MOOD.length - 1 ? "col-span-full" : ""
               }`}
             >
               <div className="flex items-center justify-start gap-3">
